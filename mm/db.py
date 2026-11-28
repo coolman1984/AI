@@ -106,13 +106,61 @@ CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
 
 _MIGRATED = set()
 
+# One SELECT at a time per process. Python's sqlite3 gives up the interpreter lock for every
+# row it reads; with several users reading at once the threads then queue behind each other
+# for each row and a 20 ms list took seconds (load test, tools/qa/load.py: 3 -> 85 lists per
+# second with 10 users). A SELECT reads its whole result inside this lock, which is short.
+# Writes do not take it: a write may wait inside SQLite for another writer, a WAL read never
+# does - so this lock can never be held while waiting for the database (no deadlock).
+READ_LOCK = threading.RLock()
+
+
+class _Rows:
+    """The result of a SELECT, already read: behaves like the cursor the callers use."""
+    __slots__ = ("_rows", "_i", "description", "rowcount", "lastrowid")
+
+    def __init__(self, rows, cur):
+        self._rows, self._i = rows, 0
+        self.description, self.rowcount, self.lastrowid = cur.description, cur.rowcount, cur.lastrowid
+
+    def fetchone(self):
+        if self._i < len(self._rows):
+            self._i += 1
+            return self._rows[self._i - 1]
+        return None
+
+    def fetchall(self):
+        out = self._rows[self._i:]
+        self._i = len(self._rows)
+        return out
+
+    def fetchmany(self, size=1):
+        out = self._rows[self._i:self._i + size]
+        self._i += len(out)
+        return out
+
+    def __iter__(self):
+        return iter(self.fetchall())
+
+    def close(self):
+        pass
+
+
+class Connection(sqlite3.Connection):
+    def execute(self, sql, params=()):
+        if sql.lstrip()[:6].upper() == "SELECT":
+            with READ_LOCK:
+                cur = super().execute(sql, params)
+                return _Rows(cur.fetchall(), cur)
+        return super().execute(sql, params)
+
 
 def open_db(path=None):
     """Open the database (no schema work): WAL journal, sensible pragmas."""
     path = path or os.environ.get("MM_DB") or DEFAULT_DB
     if path != ":memory:":
         os.makedirs(os.path.dirname(path), exist_ok=True)
-    conn = sqlite3.connect(path, check_same_thread=False, timeout=30,
+    conn = sqlite3.connect(path, check_same_thread=False, timeout=30, factory=Connection,
                            isolation_level=None)  # we manage transactions
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
@@ -239,15 +287,17 @@ def backup(path=None, target_dir=None, keep=14):
     out = sqlite3.connect(dst)
     try:
         src.backup(out)
+        out.execute("PRAGMA journal_mode = DELETE")     # one self-contained file, no -wal / -shm
     finally:
         out.close()
         src.close()
     files = sorted(glob.glob(os.path.join(target_dir, "mm_*.db")))
     for old in files[:-keep]:
-        try:
-            os.remove(old)
-        except OSError:
-            pass
+        for f in (old, old + "-wal", old + "-shm"):
+            try:
+                os.remove(f)
+            except OSError:
+                pass
     return dst
 
 

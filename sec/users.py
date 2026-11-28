@@ -12,7 +12,7 @@ from mm.util import MMError, now_ts
 from mm import util as mmclock
 
 from . import auth
-from .config import (DEMO_ROLES, DEMO_USERS, IDLE_HOURS, MAX_FAILED, MIN_PW, UNUSED_DAYS)
+from .config import (DEMO_ROLES, DEMO_USERS, IDLE_HOURS, MAX_FAILED, MIN_PW, PW_DAYS, UNUSED_DAYS)
 
 LOCKS = {"": "Available", "F": "Locked: too many failed logons", "A": "Locked by administrator",
          "U": "Locked: long-term unused"}
@@ -39,11 +39,22 @@ def _set_pw(conn, bname, pw, must_change):
                  "WHERE bname=?", (salt, _hash(pw, salt), 1 if must_change else 0, now_ts(), bname))
 
 
-def _policy(pw):
+def _policy(pw, bname=""):
     if len(pw or "") < MIN_PW:
         raise MMError("The password must have at least %d characters" % MIN_PW, "00", "180")
     if pw.isdigit() or pw.isalpha():
         raise MMError("The password must contain letters and digits", "00", "181")
+    if bname and bname.lower() in pw.lower():
+        raise MMError("The password must not contain the user name", "00", "183")
+    if len(set(pw.lower())) < 4:
+        raise MMError("The password is too simple - use at least 4 different characters", "00", "184")
+
+
+def expired(u):
+    """The password is older than PW_DAYS (business date) - it must be changed now."""
+    ch = (u["pw_changed"] or "")[:10]
+    return bool(PW_DAYS and ch and
+                ch < (mmclock.today() - datetime.timedelta(days=PW_DAYS)).isoformat())
 
 
 def _initial_pw():
@@ -114,12 +125,14 @@ def login(conn, bname, pw, ip=""):
         raise MMError("Name or password is incorrect (repeat logon)" +
                       (" - user is now locked" if n >= MAX_FAILED else ""), "00", "152")
     token = secrets.token_hex(32)
+    old = expired(u) and not u["must_change"]
     with transaction(conn):
-        conn.execute("UPDATE usr SET failed=0, last_login=? WHERE bname=?", (now_ts(), b))
+        conn.execute("UPDATE usr SET failed=0, last_login=?, must_change=CASE WHEN ? THEN 1 ELSE must_change END "
+                     "WHERE bname=?", (now_ts(), 1 if old else 0, b))
         conn.execute("INSERT INTO usr_session VALUES (?,?,?,?,?)",
                      (token, b, now_ts(), time.time(), ip or ""))
-    auth.audit(conn, b, "LOGON", "USR", b, "", ip=ip)
-    return token, bool(u["must_change"])
+    auth.audit(conn, b, "LOGON", "USR", b, "password expired - must change" if old else "", ip=ip)
+    return token, bool(u["must_change"]) or old
 
 
 def session_user(conn, token):
@@ -172,7 +185,7 @@ def change_password(conn, bname, old, new):
     u = _user(conn, bname)
     if not _verify(old, u):
         raise MMError("The current password is incorrect", "00", "152")
-    _policy(new)
+    _policy(new, u["bname"])
     if new == old:
         raise MMError("Choose a new password that differs from the current one", "00", "182")
     with transaction(conn):

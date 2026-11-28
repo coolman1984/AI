@@ -88,6 +88,7 @@ UNUSED_DAYS = 90        # no logon for so long -> locked "long-term unused"
 IDLE_HOURS = 8          # session idle timeout
 MAX_FAILED = 5          # failed logons -> locked
 MIN_PW = 8
+PW_DAYS = 90            # a password older than this must be changed at the next logon (0 = never)
 COOKIE = "mmcore_session"
 
 D = [("*", "*", "03")]                   # display everywhere (read-only)

@@ -23,6 +23,45 @@ Double-click **`Start NERP.bat`** in this folder.
 
 The first start loads demo data: 2 plants, 10 materials and about 4 months of movements.
 
+### Several PCs on one database - network server (`tools/Start NERP Server (network).bat`)
+
+For a real factory NERP runs on **one** computer (the server) and the other PCs only use a browser.
+
+- Double-click **`tools/Start NERP Server (network).bat`** on the server PC. The window shows the
+  addresses the other PCs open, e.g. `http://192.168.1.20:8443` or `http://server-pc:8443`.
+- **Logon is always on** in server mode (user + password); the program keeps running until the
+  window is closed. A request with a host name the server does not know is refused.
+- **Encrypted (HTTPS):** put a certificate `data/server.crt` and its key `data/server.key` (PEM) into
+  the data folder - the start file uses them automatically, the session cookie is then sent only
+  over HTTPS. Without them the traffic is not encrypted: use it only inside the factory network.
+- Command line: `python run.py --server [--port 8443] [--cert F --key F] [--hosts name1,name2]`.
+- Tested with 10 users at the same time (reads and stock postings): about 80 screen requests and
+  40 postings per second, no errors (`python tools/qa/load.py http://localhost:PORT`).
+
+### Company profile - ZCOMPANY (Administration > System)
+
+The company name, address, tax registration and commercial register numbers, phone, e-mail and
+website printed in the header of **every form** (purchase order, invoice, delivery note, packing
+list, certificate of origin data sheet), on the external audit pack and on the tax review sheet.
+Maintain it once before the first real document; the preview shows the form header.
+
+### Backups - ZBACKUP (Administration > System)
+
+- **Every day automatically while NERP runs** (the first one right at the start), into `data/backup`.
+  Every backup is read back completely (integrity check, every table counted) before it counts.
+- **Second copy outside the computer:** enter a folder on another disk - a USB disk, a network share
+  or a cloud-sync folder (OneDrive / Google Drive). Then a broken PC does not lose the data.
+  The folder must exist and must not be inside the NERP data folder.
+- **Restore test:** select a backup and press *Restore test* - it is restored into a scratch file
+  (never over the live data) and read completely. Do it once a month.
+- Three traffic lights: daily backup, second copy, restore test. *Back up now* makes one at once.
+
+### Passwords
+
+At least 8 characters with letters and digits, not containing the user name, at least 4 different
+characters; a password older than **90 days** must be changed at the next logon (`sec/config.py`
+`PW_DAYS`). Five wrong passwords lock the user.
+
 ### Ceramic factory demo (test data of a tile factory)
 
 `tools/Reset - ceramic factory demo.bat` (or `python run.py --reset --demo ceramic`) deletes the

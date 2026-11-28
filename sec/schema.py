@@ -28,5 +28,9 @@ CREATE TABLE IF NOT EXISTS audit_log (      -- SM20 security audit log
     tcode TEXT DEFAULT '', object TEXT DEFAULT '', objkey TEXT DEFAULT '', action TEXT,
     detail TEXT DEFAULT '');
 CREATE INDEX IF NOT EXISTS audit_ts ON audit_log (ts);
+CREATE TABLE IF NOT EXISTS backup_log (     -- ZBACKUP: every backup, copy and restore test (real time)
+    id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, kind TEXT, file TEXT, size INTEGER DEFAULT 0,
+    ok INTEGER DEFAULT 0, copy TEXT DEFAULT '', tables INTEGER DEFAULT 0, records INTEGER DEFAULT 0,
+    msg TEXT DEFAULT '', usnam TEXT DEFAULT '');
 CREATE INDEX IF NOT EXISTS audit_user ON audit_log (bname, ts);
 """

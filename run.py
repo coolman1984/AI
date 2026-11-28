@@ -13,6 +13,10 @@ Options:
   --keep-running   do not stop when the browser tabs are closed
   --backup         copy the database to data/backup (also done daily and before --reset)
   --restore FILE   restore a backup copy
+  --server         network server for several PCs: logon always on, runs until stopped,
+                   other PCs open http(s)://<this PC name>:PORT  (see "Start NERP Server.bat")
+  --cert F --key F with --server: HTTPS with this certificate and private key (PEM files)
+  --hosts a,b      with --server: extra names / addresses the clients use for this PC
 """
 import argparse
 import json
@@ -37,17 +41,32 @@ from mm.db import DEFAULT_DB, backup, connect, integrity_ok, restore  # noqa: E4
 from web.server import serve  # noqa: E402
 
 
-def _daily_backup(db_path):
-    """One automatic backup per day at the first start (the last 14 are kept)."""
-    import glob
-    import time
-    d = os.path.join(os.path.dirname(db_path), "backup")
-    today = time.strftime("%Y%m%d")
-    if not glob.glob(os.path.join(d, "mm_%s_*.db" % today)):
-        try:
-            backup(db_path)
-        except Exception:       # a failed backup must not stop the start
-            pass
+def server_hosts(port, extra=""):
+    """Host names the browsers of the other PCs may use for this server (Host header check)."""
+    import socket
+    names = {"localhost", "127.0.0.1"}
+    try:
+        hn = socket.gethostname()
+        names |= {hn, hn.lower(), socket.getfqdn(), socket.getfqdn().lower()}
+        names |= set(socket.gethostbyname_ex(hn)[2])
+    except OSError:
+        pass
+    try:                                   # the address of the network card that leads outside
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("10.255.255.255", 1))
+        names.add(s.getsockname()[0])
+        s.close()
+    except OSError:
+        pass
+    names |= {h.strip() for h in (extra or "").split(",") if h.strip()}
+    return sorted("%s:%d" % (n, port) for n in names if n)
+
+
+def start_backups():
+    """Daily backup while NERP runs (first one at start), logged in ZBACKUP."""
+    from sec.backups import scheduler
+    from web.server import db as _db
+    threading.Thread(target=scheduler, args=(_db,), daemon=True, name="nerp-backup").start()
 
 
 def setup_log():
@@ -182,11 +201,33 @@ def main():
                     help="developer mode: no logon, the X-User header names the user (tests, tools)")
     ap.add_argument("--login", action="store_true",
                     help="force user logon (otherwise: on when data/login_on.flag exists)")
+    ap.add_argument("--server", action="store_true",
+                    help="network server for several PCs (logon always on, runs until stopped)")
+    ap.add_argument("--cert", help="with --server: certificate file (PEM) for HTTPS")
+    ap.add_argument("--key", help="with --server: private key file (PEM) for HTTPS")
+    ap.add_argument("--hosts", default="", help="with --server: extra host names of this PC, comma separated")
     a = ap.parse_args()
     db_path = os.environ.get("MM_DB") or DEFAULT_DB
-    if a.host not in ("127.0.0.1", "localhost", "::1") and not os.environ.get("MM_ALLOW_REMOTE"):
-        print("Remote access is refused: NERP has no network-grade login yet. "
-              "Use the default host 127.0.0.1 (or set MM_ALLOW_REMOTE=1 at your own risk).")
+    if a.server:
+        if a.dev:
+            print("--dev (no logon) cannot be combined with --server.")
+            sys.exit(2)
+        if bool(a.cert) != bool(a.key):
+            print("HTTPS needs both --cert and --key.")
+            sys.exit(2)
+        for f in (a.cert, a.key):
+            if f and not os.path.exists(f):
+                print("File not found:", f)
+                sys.exit(2)
+        if a.host == "127.0.0.1":
+            a.host = "0.0.0.0"
+        a.login, a.keep_running, a.no_browser = True, True, True
+    elif a.cert or a.key:
+        print("--cert / --key only work together with --server.")
+        sys.exit(2)
+    if not a.server and a.host not in ("127.0.0.1", "localhost", "::1") and not os.environ.get("MM_ALLOW_REMOTE"):
+        print("Remote access is refused without logon. Start the network server with "
+              "'run.py --server' (logon always on), or set MM_ALLOW_REMOTE=1 at your own risk.")
         sys.exit(2)
     if a.backup:
         print("Backup written:", backup(db_path))
@@ -229,8 +270,6 @@ def main():
             if os.path.exists(db_path + ext):
                 os.remove(db_path + ext)
         print("Database deleted:", db_path)
-    elif os.path.exists(db_path):
-        _daily_backup(db_path)
     log = setup_log()
     try:
         conn = connect(db_path)
@@ -262,7 +301,7 @@ def main():
           "OFF - no password (tools/Login ON.bat switches it on)")
     auto_stop = not (a.keep_running or a.no_browser)
     httpd, port = None, a.port
-    for port in range(a.port, a.port + 20):
+    for port in ([a.port] if a.server else range(a.port, a.port + 20)):
         try:
             httpd = serve(a.host, port, auto_stop=auto_stop, auth=login_on and not a.dev)
             break
@@ -272,6 +311,24 @@ def main():
         print("No free port found between %d and %d." % (a.port, a.port + 19))
         sys.exit(1)
     url = "http://localhost:%d" % port
+    if a.server:
+        hosts = server_hosts(port, a.hosts)
+        os.environ["MM_HOSTS"] = ",".join(hosts)
+        if a.cert:
+            import ssl
+            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+            ctx.load_cert_chain(a.cert, a.key)
+            httpd.socket = ctx.wrap_socket(httpd.socket, server_side=True)
+            httpd.tls = True
+            url = "https://localhost:%d" % port
+        print("Network server - the other PCs open one of:")
+        for h in hosts:
+            if not h.startswith(("localhost", "127.")):
+                print("   %s://%s" % ("https" if a.cert else "http", h))
+        if not a.cert:
+            print("Without --cert/--key the traffic is not encrypted - use it only inside the factory network.")
+    start_backups()
     from notify.engine import start as start_notify      # daily briefing + alerts to the mobile
     from web.server import db as _db
     start_notify(_db)

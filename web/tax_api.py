@@ -61,9 +61,9 @@ def tax_law_act(req, q, act):
 def tax_review(req, q):
     c = db()
     if q.get("file"):
-        from fi.config import BUTXT
+        from sec import company
         return {"name": "NERP_Tax_Adviser_Review_%s.xlsx" % clock_today(),
-                "xlsx": base64.b64encode(review.review_sheet(c, BUTXT)).decode("ascii")}
+                "xlsx": base64.b64encode(review.review_sheet(c, company.name(c))).decode("ascii")}
     return review.summary(c)
 
 

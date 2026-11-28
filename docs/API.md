@@ -2,7 +2,7 @@
 
 # JSON API
 
-573 routes. Area = authorization area checked by the server (`sec/config.py` API_AREAS); GET needs display (03), POST needs change (02).
+577 routes. Area = authorization area checked by the server (`sec/config.py` API_AREAS); GET needs display (03), POST needs change (02).
 
 | Method | Path | Area | File · function | Purpose |
 |---|---|---|---|---|
@@ -506,7 +506,11 @@
 | GET | `/api/sd/sis` | SD | `sd_api.py` · `sd_sis` |  |
 | GET | `/api/sd/slm` | SD | `sd_api.py` · `sd_slm` |  |
 | GET | `/api/sec/admin/audit` | BC | `sec_api.py` · `sec_audit` |  |
+| GET | `/api/sec/admin/backup` | BC | `sec_api.py` · `sec_backup` |  |
+| POST | `/api/sec/admin/backup/<act>` | BC | `sec_api.py` · `sec_backup_act` |  |
 | GET | `/api/sec/admin/catalog` | BC | `sec_api.py` · `sec_catalog` |  |
+| GET | `/api/sec/admin/company` | BC | `sec_api.py` · `sec_company` |  |
+| POST | `/api/sec/admin/company` | BC | `sec_api.py` · `sec_company_save` |  |
 | POST | `/api/sec/admin/request/decide` | BC | `sec_api.py` · `sec_decide` |  |
 | POST | `/api/sec/admin/role` | BC | `sec_api.py` · `sec_role_save` |  |
 | POST | `/api/sec/admin/role/<r>/delete` | BC | `sec_api.py` · `sec_role_delete` |  |

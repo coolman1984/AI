@@ -2,7 +2,8 @@
 import datetime
 
 from fi import aa, ap, ar, gl, reports
-from fi.config import (ASSET_CLASSES, ASSET_TRANS, BUKRS, BUTXT, CURRENCIES, DEP_KEYS,
+from sec.company import name as company_name
+from fi.config import (ASSET_CLASSES, ASSET_TRANS, BUKRS, CURRENCIES, DEP_KEYS,
                        DOC_TYPES, DUNNING, FSV_NODES, HOUSE_BANKS, KTOPL, NUMBER_RANGES,
                        PAYMENT_TERMS, POSTING_KEYS, TAX_CODES)
 from mm.db import rows
@@ -39,7 +40,7 @@ def fi_meta(req, q):
     num = {r["object"][3:]: r["current"] for r in c.execute(
         "SELECT * FROM number_range WHERE object LIKE 'FI_%'")}
     return {
-        "bukrs": BUKRS, "butxt": BUTXT, "ktopl": KTOPL, "sample": {"gjahr": y, "perio": p},
+        "bukrs": BUKRS, "butxt": company_name(c), "ktopl": KTOPL, "sample": {"gjahr": y, "perio": p},
         "gl": rows(c.execute("SELECT * FROM gl_account ORDER BY hkont")),
         "fsv": [dict(node=n, text=t, parent=par, side=s) for n, t, par, s in FSV_NODES],
         "doc_types": [dict(blart=k, text=v[0], nr=v[1], koart=v[2]) for k, v in

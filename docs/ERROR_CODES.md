@@ -2,7 +2,7 @@
 
 # Business messages (error codes)
 
-Message class + number as shown in the status bar (e.g. `AU 906`). 903 codes. `…` = a value filled in at run time.
+Message class + number as shown in the status bar (e.g. `AU 906`). 916 codes. `…` = a value filled in at run time.
 
 | Class | No. | Message | Where |
 |---|---|---|---|
@@ -19,7 +19,8 @@ Message class + number as shown in the status bar (e.g. `AU 906`). 903 codes. `�
 | 00 | 180 | The password must have at least … characters | `sec/users.py` |
 | 00 | 181 | The password must contain letters and digits | `sec/users.py` |
 | 00 | 182 | Choose a new password that differs from the current one | `sec/users.py` |
-| 00 | 183 | The two new passwords differ | `web/sec_api.py` |
+| 00 | 183 | The password must not contain the user name / The two new passwords differ | `sec/users.py`, `web/sec_api.py` |
+| 00 | 184 | The password is too simple - use at least 4 different characters | `sec/users.py` |
 | 01 | 100 | Enter a user name (max. 12 letters / digits) | `sec/users.py` |
 | 01 | 101 | Enter the full name of the user | `sec/users.py` |
 | 01 | 102 | Valid to is before valid from | `sec/users.py` |
@@ -106,6 +107,18 @@ Message class + number as shown in the status bar (e.g. `AU 906`). 903 codes. `�
 | AU | 923 | Enter until when the audit firm may log on | `web/audit_api.py` |
 | AU | 924 | Line …: … is a reconciliation account - use the allowance / adjustment account (e.g. 140099, 161099) or post through the customer / vendor / asset | `extaudit/engagement.py` |
 | AU | 925 | Line …: cost center … does not exist | `extaudit/engagement.py` |
+| BC | 001 | Enter the company data | `sec/company.py` |
+| BC | 002 | …: at most … characters | `sec/company.py` |
+| BC | 003 | Enter the company name - it is printed on every form | `sec/company.py` |
+| BC | 004 | The e-mail address is not valid | `sec/company.py` |
+| BC | 010 | Enter the backup settings | `sec/backups.py` |
+| BC | 011 | Enter the full path of the second backup folder (e.g. E:\\NERP-Backup) | `sec/backups.py` |
+| BC | 012 | Folder … does not exist - create it first (USB disk, network share or cloud-sync folder) | `sec/backups.py` |
+| BC | 013 | The second copy must be outside the NERP data folder, otherwise one broken disk loses both copies | `sec/backups.py` |
+| BC | 014 | NERP cannot write into … | `sec/backups.py` |
+| BC | 015 | Keep between 3 and 365 backups | `sec/backups.py` |
+| BC | 016 | This database has no file (in-memory) - nothing to back up | `sec/backups.py` |
+| BC | 017 | Backup … does not exist | `sec/backups.py` |
 | BI | 001 | Info provider … does not exist | `bi/engine.py` |
 | BI | 002 | Period must be 1 - 12 | `bi/dashboards.py`, `bi/engine.py` |
 | BI | 003 | Structure … does not exist | `bi/engine.py` |
