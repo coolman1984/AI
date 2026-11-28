@@ -160,9 +160,10 @@ register("ZCUS_REP", { title: "Customs Report - Duties, Clearance Time, Exports"
     const d = await run(() => api(`/api/customs/report?from=${f.value}&to=${t.value}`)); if (!d) return;
     const k = d.total;
     out.replaceChildren(
-      h("div.kpis", null, kpi("Import declarations", String(k.declarations)), kpi("Customs value", egp(k.cif) + " EGP"),
-        kpi("Duty + fees paid", egp(k.duty) + " EGP"), kpi("Import VAT (deductible)", egp(k.vat) + " EGP"),
-        kpi("Suspended (temporary admission)", egp(k.suspended) + " EGP"),
+      h("div.kpis", { style: { gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))" } }, kpi("Import declarations", String(k.declarations)),
+        kpi("Customs value", h("span", null, egp(k.cif), h("small", null, " EGP"))),
+        kpi("Duty + fees paid", h("span", null, egp(k.duty), h("small", null, " EGP"))), kpi("Import VAT (deductible)", h("span", null, egp(k.vat), h("small", null, " EGP"))),
+        kpi("Suspended (temporary admission)", h("span", null, egp(k.suspended), h("small", null, " EGP"))),
         kpi("Clearance time", k.avg_clear_days === null ? "-" : k.avg_clear_days + " days", k.max_clear_days === null ? "arrival → release" : "longest " + k.max_clear_days + " days")),
       alv({ rows: d.months, compact: true, title: "Per month", columns: [{ key: "month", label: "Month" }, { key: "n", label: "Declarations", type: "int" },
         { key: "cif", label: "Customs value", render: r => egp(r.cif) }, { key: "duty", label: "Duty + fees", render: r => egp(r.duty) }, { key: "vat", label: "Import VAT", render: r => egp(r.vat) },

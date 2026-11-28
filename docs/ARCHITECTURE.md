@@ -34,8 +34,13 @@ web/*_api.py   - one file per area: reads parameters, calls engines, returns dic
 Engines (packages)  - all business rules and all writes, inside transaction(conn)
         │
         ▼
-mm/db.py  - SQLite connection, schema install chain, migrations, savepoints
+mm/db.py  - SQLite connection, schema install chain, migrations, savepoints,
+            READ_LOCK: every SELECT runs alone and is read completely (thread convoy, see KNOWLEDGE)
 ```
+
+Start modes (`run.py`): one PC (`Start NERP.bat`, 127.0.0.1, stops with the last browser tab) or
+network server (`--server`: 0.0.0.0, logon forced, optional HTTPS via `--cert/--key`, allowed Host names
+in `MM_HOSTS`). In both modes a backup thread (`sec.backups.scheduler`) writes one checked backup per day.
 
 ## 3. Packages
 
@@ -58,7 +63,7 @@ mm/db.py  - SQLite connection, schema install chain, migrations, savepoints
 | `ai` | "Ask NERP" assistant (read-only tools, Claude API with basic-mode fallback), the daily review and the What-If simulator | `tools`, `agent`, `review`, `whatif` |
 | `notify` | Daily briefing and alerts to Telegram, e-mail, WhatsApp (approved templates) | `engine`, `channels` |
 | `bi` | BI reports and dashboards | `engine`, `catalog`, `dashboards` |
-| `sec` | Users, roles, authorization objects/areas, logon, approval inbox, audit log | `users`, `auth`, `config`, `inbox` |
+| `sec` | Users, roles, authorization objects/areas, logon, approval inbox, audit log, company profile (ZCOMPANY), backups (ZBACKUP) | `users`, `auth`, `config`, `inbox`, `company`, `backups` |
 | `qa` | Process catalog (swimlanes, controls, test cases), test runner, invariants, e-Learning | `catalog`, `runner`, `invariants`, `lms` |
 | `gui`, `mobile`, `android`, `office` | Desktop client, phone gateway, Android app, Office COM bridge | |
 | `web` | HTTP server, API files, static front end | `server`, `*_api`, `static/` |

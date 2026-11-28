@@ -15,7 +15,8 @@ import calendar
 
 from mm.util import MMError
 
-from .config import (BUSINESS_AREAS, BUKRS, BUTXT, CC_ORG, FSV, FSV_NODES, KTOPL, LOCAL_CURRENCY, MTART_PC,
+from sec.company import name as company_name
+from .config import (BUSINESS_AREAS, BUKRS, CC_ORG, FSV, FSV_NODES, KTOPL, LOCAL_CURRENCY, MTART_PC,
                      PROFIT_CENTERS, SERVICE_REVENUE)
 from .reports import RETAINED_EARNINGS, pl_before
 
@@ -218,7 +219,7 @@ def report(conn, q):
     for r in rows:
         r["values"] = [dc.units(round(v / 100.0, 2)) for v in r["values"]]
     return dict(view=view, view_text=VIEWS[view], org=typ, org_text=ORG_TYPES[typ], bukrs=BUKRS,
-                company=BUTXT, ktopl=KTOPL, fsv=FSV, ledger="0L", ledger_text="Leading Ledger",
+                company=company_name(conn), ktopl=KTOPL, fsv=FSV, ledger="0L", ledger_text="Leading Ledger",
                 curtp=curtp, curtp_text=CURRENCY_TYPES[curtp][0], currency_text={"EGP": "Egyptian Pound",
                                                                                   "USD": "US Dollar",
                                                                                   "EUR": "Euro"}[cur],

@@ -7,6 +7,7 @@ count sheet, production order paper.
 """
 import html
 import json
+import threading
 
 from mm.db import atomic, rows
 from mm.util import MMError, now_ts, rdiv
@@ -47,9 +48,32 @@ def _q(m):
     return "{:,.3f}".format((m or 0) / 1000.0).rstrip("0").rstrip(".")
 
 
+_CO = threading.local()        # company profile of the form being rendered (set in render)
+
+
+def _profile():
+    p = getattr(_CO, "p", None)
+    if p is None:
+        from sec.company import _defaults
+        p = _defaults()
+    return p
+
+
 def _company():
-    from fi.config import BUTXT
-    return BUTXT
+    return _profile()["name"]
+
+
+def _co_lines():
+    p = _profile()
+    out = [p["address"]] if p["address"] else []
+    if p["tax_reg"]:
+        out.append("Tax registration " + p["tax_reg"])
+    if p["comm_reg"]:
+        out.append("Commercial register " + p["comm_reg"])
+    contact = " - ".join(x for x in (p["phone"], p["email"], p["website"]) if x)
+    if contact:
+        out.append(contact)
+    return "".join("<div>%s</div>" % e(x) for x in out)
 
 
 def _page(title, number, meta, partner, head, lines, total="", extra="", sign=None):
@@ -59,13 +83,12 @@ def _page(title, number, meta, partner, head, lines, total="", extra="", sign=No
                                          for i, v in enumerate(l)) for l in lines)
     sg = "".join("<div>%s</div>" % e(s) for s in (sign or []))
     return ("<!doctype html><html><head><meta charset='utf-8'><title>%s %s</title><style>%s</style></head><body>"
-            "<div class='hdr'><div class='co'><b>%s</b><div>Company code 1000 - Cairo, Egypt</div>"
-            "<div>Tax registration 100-200-300</div></div><div class='box'>%s</div></div>"
+            "<div class='hdr'><div class='co'><b>%s</b>%s</div><div class='box'>%s</div></div>"
             "<h1>%s %s</h1><table class='meta'>%s</table>"
             "<table class='it'><thead><tr>%s</tr></thead><tbody>%s</tbody></table>"
             "<div class='tot'>%s</div>%s<div class='sign'>%s</div>"
             "<div class='foot'>Printed by NERP - %s</div></body></html>"
-            % (e(title), e(number), CSS, e(_company()), partner, e(title), e(number), meta_rows, th, tr,
+            % (e(title), e(number), CSS, e(_company()), _co_lines(), partner, e(title), e(number), meta_rows, th, tr,
                total, extra, sg, e(now_ts())))
 
 
@@ -332,7 +355,12 @@ def render(conn, form, key):
     f = (form or "").upper()
     if f not in _R:
         raise MMError("Form %s does not exist" % form, "VN", "001")
-    return _R[f](conn, str(key or "").strip())
+    from sec.company import get
+    _CO.p = get(conn)
+    try:
+        return _R[f](conn, str(key or "").strip())
+    finally:
+        _CO.p = None
 
 
 @atomic

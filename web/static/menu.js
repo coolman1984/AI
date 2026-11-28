@@ -342,6 +342,7 @@ MENU.push(
     ["AMS - ID & Authorization", ["ZAMS", "ZINBOX", "SU53"]],
     ["User Maintenance", ["SU01", "PFCG", "SUIM"]],
     ["Monitoring", ["SM04", "SM20"]],
+    ["System - Company & Backups", ["ZCOMPANY", "ZBACKUP"]],
     ["Data Transfer (go-live)", ["ZIMPORT"]],
   ]]);
 // order of the top-level areas

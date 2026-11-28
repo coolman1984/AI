@@ -11,6 +11,8 @@ from web.server import db, route
 def _cookie(req, value, age=None):
     ck = "%s=%s; HttpOnly; SameSite=Strict; Path=/" % (COOKIE, value)
     ck += "; Max-Age=%d" % (age if age is not None else IDLE_HOURS * 3600)
+    if getattr(getattr(req, "server", None), "tls", False):
+        ck += "; Secure"
     if hasattr(req, "_cookies"):
         req._cookies.append(ck)
 
@@ -194,3 +196,36 @@ def sec_session_end(req, q):
 def sec_audit(req, q):
     return auth.audit_list(db(), q.get("user"), q.get("d1"), q.get("d2"), q.get("action"),
                            parse_int(q.get("limit"), "limit", 1, 5000, default=500))
+
+
+# ------------------------------------------------------------------ ZCOMPANY / ZBACKUP
+@route("GET", "/api/sec/admin/company")
+def sec_company(req, q):
+    from sec import company
+    return {"company": company.get(db()), "fields": [dict(key=k, text=t, size=s) for k, t, s in company.FIELDS]}
+
+
+@route("POST", "/api/sec/admin/company")
+def sec_company_save(req, q):
+    from sec import company
+    return {"company": company.save(db(), req.body, req.user), "message": "Company data saved - all forms use it now"}
+
+
+@route("GET", "/api/sec/admin/backup")
+def sec_backup(req, q):
+    from sec import backups
+    return backups.status(db())
+
+
+@route("POST", "/api/sec/admin/backup/(?P<act>run|test|settings)")
+def sec_backup_act(req, q, act):
+    from sec import backups
+    c = db()
+    if act == "settings":
+        backups.save_settings(c, req.body, req.user)
+        return {"message": "Backup settings saved", "status": backups.status(c)}
+    res = backups.run(c, req.user, "MANUAL") if act == "run" else \
+        backups.restore_test(c, (req.body or {}).get("name"), req.user)
+    if not res["ok"]:
+        raise MMError(res["message"], "BC", "020")
+    return {"message": res["message"], "status": backups.status(c)}

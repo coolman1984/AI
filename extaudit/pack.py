@@ -1,6 +1,5 @@
 """ZAUD_PACK - the audit pack: one Excel workbook with the schedules the audit firm requests at year end,
 each sheet named after the PBC item it answers and referenced to the Egyptian Accounting Standards."""
-from fi.config import BUTXT
 
 from . import analytics as A
 from . import engagement as E
@@ -9,6 +8,8 @@ from .standards import EAS, ESA
 
 def build(conn, y):
     from mm.xlsx import HEADER, NOTE, NUMBER, TITLE, WRAP, Workbook
+    from sec.company import name as _coname
+    BUTXT = _coname(conn)
     e = E.engagement(conn, y)
     y = e["gjahr"]
     ye = "%04d-12-31" % y

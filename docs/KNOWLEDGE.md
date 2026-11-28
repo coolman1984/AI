@@ -11,7 +11,7 @@ something new (newest entries at the top of each section).
 * **Delivery:** every change goes to a pull request that is **merged automatically** (no asking).
   After the merge a zip of the whole program is delivered:
   `git archive --format=zip --prefix=NERP/ HEAD` → `NERP_vNN.zip` (version +1 each time; last
-  delivered: **NERP_v61**).
+  delivered: **NERP_v62**).
 * **Documentation in every pull request** (see section 5 and `CLAUDE.md`), so no knowledge is lost.
 * **GitHub Actions budget is used up:** run `check_all` and the browser sweep locally and say so in
   the pull request.
@@ -23,6 +23,10 @@ something new (newest entries at the top of each section).
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-11 | Sales plan phase 1 - the database stays SQLite (stdlib-only rule): measured with `tools/qa/load.py` 10 users at once = ~80 reads + 40 postings per second, no errors, after the read lock below. A server database would need a third-party driver; revisit only when one factory needs far more than that | Same one-file install for small and medium factories |
+| 2026-11 | Network server = `run.py --server` (logon forced, `--dev` refused, binds 0.0.0.0, fixed port, runs until stopped; allowed Host names = this PC's names / addresses + `--hosts`, into `MM_HOSTS`); HTTPS with stdlib `ssl` when `--cert/--key` are given (TLS 1.2+, cookie gets `Secure`); start file `tools/Start NERP Server (network).bat` uses `data/server.crt/.key` when present | Several PCs on one database without exposing a logon-free server |
+| 2026-11 | Backups (`sec/backups.py`, ZBACKUP): a scheduler thread backs up once per real calendar day while NERP runs (replaces the old "first start of the day" backup in run.py); each copy is converted to journal mode DELETE (one file), read back fully (integrity_check + every table counted), then copied to the second folder (must exist, be absolute and outside the data folder). Restore test restores into a temp file, never over live data. Real wall-clock time (not the business date) because a backup belongs to the moment the file was written | A backup nobody has restored is not a backup |
+| 2026-11 | Company profile (`sec/company.py`, ZCOMPANY) in `settings` (`company_*`), default = `fi.config.BUTXT`; forms read it per render (thread-local), also audit pack, tax review sheet, org statement and `/api/fi/meta`. Passwords: not containing the user name, >= 4 different characters, expire after `PW_DAYS` = 90 (business date) -> must_change at logon | Real company name on real documents; minimum password hygiene |
 | 2026-11 | Customs is its own module (owner's wish): top menu "Customs & Clearance" -> area CU (`sec.config.MENU_AREAS`), `/api/customs/` -> CU, role CUSTOMS_CLERK (+ ZIMP*, ZSD_EXPORT), demo user CUS1; ZCUS_IMP / ZCUS_EXP are ZCUS with a fixed direction; the import file screens appear in both Procurement and Customs (a tcode may belong to several areas) | One place for the customs team with its own authorization |
 | 2026-11 | Temporary admission (`customs/ta.py`): regime TA on the import declaration; no posting at the guarantee step (duty / VAT stored per line only); balances open at the release, deadline = release + `ta_months` (12, setting - VERIFY with the broker, extensions exist); discharge at the release of an export declaration by exploding the exported products' BOM (multi-level, scrap % included) down to the TA materials, earliest deadline first, only balances released on or before the export day; the rest can be cleared for home use (duty into the import file, VAT code VI). BOM = estimate of the official input/output standards | Exporters save duty and VAT on imported inputs without a separate spreadsheet |
 | 2026-11 | Customs (`customs` package, ZCUS): an import declaration needs an import file (ZIMP01) so the duty flows through the existing import costs and landed cost (ZIMP_LAND) - no second costing path; import VAT gets its own tax code VI (input, 154000) and VAT return line 4a; customs value = CIF x customs rate (system rate unless entered); the ACID number (19 digits) is required before any further import step; steps only forward, never future-dated; tariff rates, free days (4) and storage per day are user settings - the demo values are examples, VERIFY with a broker | Customs inside the purchase cost and the VAT return, not a separate island |
@@ -51,6 +55,15 @@ something new (newest entries at the top of each section).
 | 2026-11 | Notifications scheduler runs as a thread started in `run.py` | No extra service to install |
 
 ## 3. Traps in the code (read before you touch these)
+
+* **Python sqlite3 + threads = convoy.** sqlite3 releases the interpreter lock for every row it steps;
+  with several server threads reading at once a 20 ms list took 1-7 s (measured: 4 threads, pure
+  `fetchall`, 12 ms -> 1.2 s; 4 processes stayed at 6 ms). Fix in `mm/db.py`: the connection class runs
+  every `SELECT` under one process-wide `READ_LOCK` and returns the rows already read (`_Rows`).
+  Writes never take that lock (they can wait inside SQLite for another writer; WAL reads never wait),
+  so it cannot deadlock. Do not iterate a cursor lazily expecting streaming - SELECTs are materialised.
+* Backup files must be journal mode DELETE: a copy made with `src.backup()` keeps WAL mode and leaves
+  `-wal` / `-shm` files next to it as soon as anything opens it.
 
 * **Role table** key column is `name` (not `role`); user-role table is `usr_role (bname, role)`.
 * **Reconciliation accounts** (customers 140000, vendors 160000/161000, down payments 164000/170000,

@@ -297,3 +297,71 @@ register("SM20", { title: "Security Audit Log", async render(app) {
   exec();
 } });
 })();
+
+// ------------------------------------------------------------------ ZCOMPANY - company profile on all forms
+(() => {
+const { h, api, msg, run, register, toolbar } = App;
+const panel = (title, ...body) => h("div.panel", null, title ? h("h2", null, title) : null, h("div.panel-body", null, ...body));
+const fld = (label, el, req) => h("div.field", null, h("label" + (req ? ".req" : ""), null, label), h("div.val", null, el));
+
+register("ZCOMPANY", { title: "Company Profile (printed on all forms)", async render(app) {
+  const d = await run(() => api("/api/sec/admin/company")); if (!d) return;
+  const els = {};
+  const grid = h("div.form-grid", null, ...d.fields.map(f => {
+    els[f.key] = h("input.f", { value: d.company[f.key] || "", maxLength: f.size, autocomplete: "off", style: { width: f.size > 60 ? "420px" : "240px" } });
+    return fld(f.text, els[f.key], f.key === "name");
+  }));
+  const preview = h("div.box", { style: { border: "1px solid #ccc", padding: "10px 14px", maxWidth: "520px", background: "#fff" } });
+  const show = () => preview.replaceChildren(h("b", { style: { fontSize: "17px", color: "#0a3d8f" } }, els.name.value || "-"),
+    ...["address", "tax_reg", "comm_reg"].filter(k => els[k].value).map(k => h("div", { style: { fontSize: "12px", color: "#444" } },
+      (k === "tax_reg" ? "Tax registration " : k === "comm_reg" ? "Commercial register " : "") + els[k].value)),
+    h("div", { style: { fontSize: "12px", color: "#444" } }, ["phone", "email", "website"].map(k => els[k].value).filter(Boolean).join(" - ")));
+  Object.values(els).forEach(e => e.addEventListener("input", show));
+  show();
+  app.append(panel("Company data", grid), panel("Preview - the header of every printed form", preview),
+    h("p.note", null, "Used on purchase orders, invoices, delivery notes, packing lists, the certificate of origin, the audit pack and the tax review sheet."));
+  toolbar([{ label: "Save", key: "Ctrl+S", primary: true, onClick: async () => {
+    const body = {}; Object.keys(els).forEach(k => { body[k] = els[k].value; });
+    const x = await run(() => api("/api/sec/admin/company", body)); if (x) msg("S", x.message);
+  } }]);
+} });
+
+// ------------------------------------------------------------------ ZBACKUP - backups, second copy, restore test
+register("ZBACKUP", { title: "Backups and Restore Test", async render(app) {
+  const out = h("div"); let cur = null;
+  app.append(out);
+  const LIGHT = { green: "#1d7a45", yellow: "#b7791f", red: "#bb0000" };
+  const mb = n => (n / 1048576).toLocaleString("en-US", { maximumFractionDigits: 1 }) + " MB";
+  const draw = st => {
+    cur = null;
+    const copy = h("input.f", { value: st.settings.copy_dir || "", placeholder: "e.g. E:\\NERP-Backup or a OneDrive / Google Drive folder", style: { width: "420px" } });
+    const keep = h("input.f", { value: String(st.settings.keep), style: { width: "70px" } });
+    out.replaceChildren(
+      panel("Status", h("div.kpis", null, ...st.checks.map(c => h("div.kpi", null, h("div.k", null, c.text),
+        h("div.v", { style: { color: LIGHT[c.light], fontSize: "18px", whiteSpace: "normal" } }, c.light === "green" ? "● OK" : c.light === "yellow" ? "● Check" : "● Action needed"),
+        h("div.s", { style: { whiteSpace: "normal", overflowWrap: "anywhere" } }, c.info))))),
+      panel("Settings", h("div.form-grid", null,
+        h("div.field", null, h("label", null, "Second copy in folder"), h("div.val", null, copy)),
+        h("div.field", null, h("label", null, "Keep the last"), h("div.val", null, keep, " backups"))),
+        h("p.note", null, "Backups are written every day automatically while NERP runs, into " + st.settings.folder +
+          ". The second folder must be on another disk (USB disk, network share or a cloud-sync folder) - then a broken PC does not lose the data."),
+        h("button.btn", { type: "button", on: { click: async () => {
+          const x = await run(() => api("/api/sec/admin/backup/settings", { copy_dir: copy.value, keep: keep.value })); if (x) { msg("S", x.message); draw(x.status); } } } }, "Save settings")),
+      App.alv({ rows: st.files, title: "Backups on this computer (select one for the restore test)", onRow: r => { cur = r; },
+        columns: [{ key: "name", label: "File" }, { key: "size", label: "Size", render: r => mb(r.size) },
+          { key: "copied", label: "Second copy", render: r => r.copied ? "✓" : "-" }] }),
+      App.alv({ rows: st.log, title: "Log", compact: true, rowClass: r => r.ok ? "" : ".neg",
+        columns: [{ key: "ts", label: "Time" }, { key: "kind", label: "Kind" }, { key: "ok", label: "Result", render: r => r.ok ? "OK" : "FAILED" },
+          { key: "tables", label: "Tables", type: "int" }, { key: "records", label: "Records", type: "int" }, { key: "copy", label: "Second copy" },
+          { key: "msg", label: "Message" }, { key: "usnam", label: "User" }] }));
+  };
+  const load = async () => { const st = await run(() => api("/api/sec/admin/backup")); if (st) draw(st); };
+  toolbar([{ label: "Back up now", primary: true, onClick: async () => {
+      const x = await run(() => api("/api/sec/admin/backup/run", {})); if (x) { msg("S", x.message); draw(x.status); } } },
+    { label: "Restore test", onClick: async () => {
+      if (!cur) return msg("E", "Select a backup in the list first", "BC", "017");
+      const x = await run(() => api("/api/sec/admin/backup/test", { name: cur.name })); if (x) { msg("S", x.message); draw(x.status); } } },
+    { label: "Refresh", key: "F8", onClick: load }]);
+  load();
+} });
+})();
