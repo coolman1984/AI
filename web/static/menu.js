@@ -380,7 +380,7 @@ function leaf(code, path) {
     try { localStorage.setItem("mm_favs", JSON.stringify(favs)); } catch (er) {}
     draw();
   });
-  const n = h("div.sm-node.leaf" + (known ? "" : ".na"), { style: { paddingLeft: (8 + path * 16) + "px" },
+  const n = h("div.sm-node.leaf" + (known ? "" : ".na"), { style: { paddingInlineStart: (8 + path * 16) + "px" },
     title: known ? `${code} - ${title(code)}` : "Not available yet", dataset: { code } },
     h("span.sm-ico", null, "•"), h("span", null, showCodes ? h("span.code", null, code) : null, showCodes ? " " : "",
       title(code) || code), star);
@@ -404,10 +404,10 @@ function node(item, depth, filter, out) {
   const key = text + "@" + depth;
   const sub = [];
   kids.forEach(k => node(k, depth + 1, filter, sub));
-  if (filter && !sub.length && !text.toLowerCase().includes(filter)) return;
+  if (filter && !sub.length && !text.toLowerCase().includes(filter) && !I18N.t(text).includes(filter)) return;
   if (!filter && !sub.length && !na) return;           // nothing authorised inside
   const isOpen = filter ? true : open.has(text) || open.has(key);
-  const n = h("div.sm-node" + (depth === 0 ? ".root" : "") + (isOpen ? ".open" : "") + (na ? ".na" : ""), { style: { paddingLeft: (8 + depth * 16) + "px" },
+  const n = h("div.sm-node" + (depth === 0 ? ".root" : "") + (isOpen ? ".open" : "") + (na ? ".na" : ""), { style: { paddingInlineStart: (8 + depth * 16) + "px" },
     title: na ? "Not in scope of this version" : text },
     h("span.sm-ico", null, na ? "·" : isOpen ? "−" : "+"), h("span", null, text + (na ? " (not in scope)" : "")));
   if (!na) n.addEventListener("click", () => { open.has(key) || open.has(text) ? (open.delete(key), open.delete(text)) : open.add(key); draw(); });

@@ -22,11 +22,12 @@ const App = (() => {
       else if (k === "value") el.value = v;
       else if (k === "checked") el.checked = !!v;
       else if (k === "dataset") Object.assign(el.dataset, v);
+      else if (k === "title" || k === "placeholder" || k === "aria-label") el.setAttribute(k, I18N.t(String(v)));
       else el.setAttribute(k, v === true ? "" : v);
     }
     for (const kid of kids.flat(Infinity)) {
       if (kid === null || kid === undefined || kid === false) continue;
-      el.appendChild(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+      el.appendChild(kid instanceof Node ? kid : document.createTextNode(typeof kid === "string" ? I18N.t(kid) : String(kid)));
     }
     return el;
   }
@@ -448,7 +449,11 @@ const App = (() => {
   }
 
   // ------------------------------------------------------------------ router
-  function register(tcode, def) { def.tcode = tcode; S.screens[tcode] = def; }
+  function register(tcode, def) {
+    def.tcode = tcode;
+    if (I18N.on) { def.title_en = def.title; def.title = I18N.title(tcode, I18N.t(def.title)); }
+    S.screens[tcode] = def;
+  }
   function parseHash() {
     const raw = location.hash.replace(/^#\/?/, "");
     const [code, qs] = raw.split("?");
@@ -514,6 +519,13 @@ const App = (() => {
 
   // ------------------------------------------------------------------ start
   async function start() {
+    I18N.frame(document.body);
+    const lb = $("#lang-btn");
+    if (lb) {
+      lb.textContent = I18N.on ? "EN" : "ع";
+      lb.title = I18N.on ? "English" : "عربي";
+      lb.addEventListener("click", () => I18N.set(I18N.on ? "en" : "ar"));
+    }
     $("#status-user").textContent = S.user;
     $("#user-btn").textContent = S.user.slice(0, 2);
     $("#user-btn").addEventListener("click", async () => {

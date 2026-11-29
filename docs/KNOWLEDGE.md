@@ -11,7 +11,7 @@ something new (newest entries at the top of each section).
 * **Delivery:** every change goes to a pull request that is **merged automatically** (no asking).
   After the merge a zip of the whole program is delivered:
   `git archive --format=zip --prefix=NERP/ HEAD` → `NERP_vNN.zip` (version +1 each time; last
-  delivered: **NERP_v62**).
+  delivered: **NERP_v63**).
 * **Documentation in every pull request** (see section 5 and `CLAUDE.md`), so no knowledge is lost.
 * **GitHub Actions budget is used up:** run `check_all` and the browser sweep locally and say so in
   the pull request.
@@ -23,6 +23,7 @@ something new (newest entries at the top of each section).
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-11 | Arabic / English (owner: "Arabic version keeping the English"): English stays the source language of every screen; `web/static/i18n.js` translates at display time - `App.h()` runs every text child and title / placeholder through `I18N.t()`, `register()` swaps the screen title by tcode; dictionary `web/static/i18n_ar.js` is GENERATED from `tools/i18n/ar_*.txt` (`English => Arabic`, `ar_tcodes_*` = `CODE => title`; English tcode titles are mapped automatically). Missing translation = English shown. Choice per browser (`localStorage nerp_lang`), page `dir=rtl`. Server messages, printed forms, the desktop client and the mobile page stay English for now | One code base, no second copy of 579 screens; translations grow file by file without touching screens |
 | 2026-11 | Sales plan phase 1 - the database stays SQLite (stdlib-only rule): measured with `tools/qa/load.py` 10 users at once = ~80 reads + 40 postings per second, no errors, after the read lock below. A server database would need a third-party driver; revisit only when one factory needs far more than that | Same one-file install for small and medium factories |
 | 2026-11 | Network server = `run.py --server` (logon forced, `--dev` refused, binds 0.0.0.0, fixed port, runs until stopped; allowed Host names = this PC's names / addresses + `--hosts`, into `MM_HOSTS`); HTTPS with stdlib `ssl` when `--cert/--key` are given (TLS 1.2+, cookie gets `Secure`); start file `tools/Start NERP Server (network).bat` uses `data/server.crt/.key` when present | Several PCs on one database without exposing a logon-free server |
 | 2026-11 | Backups (`sec/backups.py`, ZBACKUP): a scheduler thread backs up once per real calendar day while NERP runs (replaces the old "first start of the day" backup in run.py); each copy is converted to journal mode DELETE (one file), read back fully (integrity_check + every table counted), then copied to the second folder (must exist, be absolute and outside the data folder). Restore test restores into a temp file, never over live data. Real wall-clock time (not the business date) because a backup belongs to the moment the file was written | A backup nobody has restored is not a backup |
@@ -55,6 +56,14 @@ something new (newest entries at the top of each section).
 | 2026-11 | Notifications scheduler runs as a thread started in `run.py` | No extra service to install |
 
 ## 3. Traps in the code (read before you touch these)
+
+* **i18n:** a text is translated only when it reaches the DOM through `App.h()` (or `I18N.frame` for
+  index.html). Text set with `textContent` / `innerHTML` stays English - use `h()` or `I18N.t()`. The lookup
+  is exact (plus a trailing ":" / "." / "*" and "(...)"); texts built with numbers inside
+  ("13 items") need their own entry per pattern or stay English. After editing `tools/i18n/ar_*.txt` run
+  `python tools/i18n/build_ar.py` - `tests/test_i18n.py` fails on a stale `i18n_ar.js`.
+* **RTL:** the menu uses `paddingInlineStart` (not paddingLeft); numbers / codes / KPI values get
+  `direction: ltr` in `app.css` ([dir=rtl] rules) so "2.86 M" does not turn into "M 2.86".
 
 * **Python sqlite3 + threads = convoy.** sqlite3 releases the interpreter lock for every row it steps;
   with several server threads reading at once a 20 ms list took 1-7 s (measured: 4 threads, pure
