@@ -38,6 +38,9 @@ mm/db.py  - SQLite connection, schema install chain, migrations, savepoints,
             READ_LOCK: every SELECT runs alone and is read completely (thread convoy, see KNOWLEDGE)
 ```
 
+Language: `web/static/i18n.js` (+ generated `i18n_ar.js` from `tools/i18n/`) - Arabic / English at
+display time in `App.h()` and `register()`; English is the source and the fallback.
+
 Start modes (`run.py`): one PC (`Start NERP.bat`, 127.0.0.1, stops with the last browser tab) or
 network server (`--server`: 0.0.0.0, logon forced, optional HTTPS via `--cert/--key`, allowed Host names
 in `MM_HOSTS`). In both modes a backup thread (`sec.backups.scheduler`) writes one checked backup per day.

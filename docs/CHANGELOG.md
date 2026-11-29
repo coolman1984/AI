@@ -6,6 +6,7 @@ Every merged pull request, newest first (from the git history). Details: the pul
 
 | PR | Date | Change |
 |---|---|---|
+| [#69](https://github.com/coolman1984/AI/pull/69) | 2026-11-28 | Sales plan phase 1: network server (HTTPS), checked daily backups, company profile, stronger passwords, load test |
 | [#68](https://github.com/coolman1984/AI/pull/68) | 2026-11-25 | Customs as its own module (menu, authorization area, role, report) |
 | [#67](https://github.com/coolman1984/AI/pull/67) | 2026-11-25 | Customs module: import / export clearance and temporary admission |
 | [#66](https://github.com/coolman1984/AI/pull/66) | 2026-11-24 | Tiles sold in m2 / boxes / pallets, export channel and export documents |

@@ -23,6 +23,20 @@ Double-click **`Start NERP.bat`** in this folder.
 
 The first start loads demo data: 2 plants, 10 materials and about 4 months of movements.
 
+### Arabic / English (button ع / EN at the top)
+
+The round button **ع** next to "Workplace" switches the whole program to **Arabic**, right to left;
+**EN** switches back. The choice is kept per browser.
+
+- Arabic: the full menu, all 579 screen names, the program frame, buttons, field names, column
+  headers, cockpit cards and the most used texts (about 3,000).
+- **English is kept:** every text that has no translation yet is simply shown in English, so nothing
+  is ever missing. Numbers, codes and dates stay left to right.
+- Not yet translated: rarer explanation texts, messages from the server (errors) and the printed forms.
+- More translations: add lines `English => Arabic` to `tools/i18n/ar_*.txt`, then
+  `python tools/i18n/build_ar.py`. `node tools/i18n/harvest.js http://localhost:PORT` opens every screen
+  in Arabic and lists the texts still in English (and fails on any script error).
+
 ### Several PCs on one database - network server (`tools/Start NERP Server (network).bat`)
 
 For a real factory NERP runs on **one** computer (the server) and the other PCs only use a browser.

@@ -2,7 +2,7 @@
 
 # Process test catalog
 
-10 processes, 205 test cases.
+10 processes, 206 test cases.
 
 Every business process has test cases; each case is proven by unit tests (run by `python tools/qa/check_all.py` and screen ZQA_TEST).
 
@@ -280,4 +280,5 @@ Every person logs on with an own user and can only start and change what the job
 | AMS-08 | Company profile on every printed form | ZCOMPANY | Name, address and tax registration from ZCOMPANY on the forms (not the fixed text); empty name and bad e-mail refused; change in the audit log | `test_system.Company.test_profile_prints_on_forms_instead_of_the_fixed_name` |
 | AMS-09 | Daily backup, second copy and restore test | ZBACKUP | Backup read back completely, copied to a folder outside the data folder, restore test into a scratch file; damaged copy fails the test; traffic lights red -> green | `test_system.Backups.test_backup_is_checked_copied_and_restore_tested`<br>`test_system.Backups.test_second_folder_must_exist_and_be_outside_the_data_folder`<br>`test_system.Backups.test_damaged_backup_fails_the_restore_test` |
 | AMS-10 | Stronger passwords and the network server | ZAMS run.py --server | Password must not contain the user name and needs 4 different characters; older than 90 days must be changed at the logon; server host list has this PC's names plus extra names | `test_system.Passwords.test_policy_and_expiry`<br>`test_system.ServerMode.test_host_list_has_local_names_and_extra_names` |
+| AMS-11 | Arabic / English language switch | ع / EN button | Arabic dictionary built from tools/i18n and up to date, an Arabic title for every screen, translator loaded before the shell; untranslated texts stay English | `test_i18n.Arabic.test_dictionary_is_built_and_up_to_date`<br>`test_i18n.Arabic.test_every_screen_has_an_arabic_title_and_texts_are_arabic`<br>`test_i18n.Arabic.test_page_loads_the_translator_before_the_shell` |
 
