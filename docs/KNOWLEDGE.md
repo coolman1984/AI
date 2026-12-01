@@ -11,7 +11,7 @@ something new (newest entries at the top of each section).
 * **Delivery:** every change goes to a pull request that is **merged automatically** (no asking).
   After the merge a zip of the whole program is delivered:
   `git archive --format=zip --prefix=NERP/ HEAD` → `NERP_vNN.zip` (version +1 each time; last
-  delivered: **NERP_v65**).
+  delivered: **NERP_v66**).
 * **Documentation in every pull request** (see section 5 and `CLAUDE.md`), so no knowledge is lost.
 * **GitHub Actions budget is used up:** run `check_all` and the browser sweep locally and say so in
   the pull request.
@@ -104,6 +104,7 @@ something new (newest entries at the top of each section).
 
 ## 4. Traps in the demo data
 
+* Once an expense account is a cost element, every posting on it needs a CO object: automatic postings without one (MI07 inventory differences 233000, scrapping 410000, bank charges 479000) are refused with KI 235 unless the cost element has a default cost center (OKB9). The COSTELEM object therefore has a column `kostl` (default cost center); the ceramic demo sets 233000 -> 4100, 410000 -> 4400, 479000 -> 9100 (found right after the COSTELEM fix: MI07 in the ceramic factory failed).
 * Cost elements are master data of controlling, not of the G/L: a company loaded only through ZIMPORT had none, so a goods issue to a cost center (201), the material of production orders (261) and the payroll were posted in the G/L with a cost center but never reached KSB1 / order costs (found while recording the ceramic tutorial: 201 to the lab 4800 showed nothing in KSB1). Fix: takeover object COSTELEM (sheet "F7 Cost elements" of NERP_4_Finance) and the ceramic demo loads the primary ones of `co.seed.STANDARD_CE`. A new company must load F7 before its first posting - postings made earlier do not reach controlling afterwards.
 * Process catalog ids (`qa/catalog.py`) must be unique - P2P-34 was used twice for a while (ceramic demo moved to P2P-35); check with `grep -o '("[A-Z0-9]*-[0-9]*"' qa/catalog.py | sort | uniq -d`.
 * `tools/docs/build_docs.py` collects error codes only from files git already tracks: after adding a new package run `git add` first, then build_docs (otherwise check_all says ERROR_CODES.md is out of date).

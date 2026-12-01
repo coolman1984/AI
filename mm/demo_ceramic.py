@@ -275,8 +275,10 @@ def load_master(conn):
     _do(conn, "PURCHGROUP", "ekgrp,text", PURCHGROUPS, p)
     _do(conn, "COSTCENTER", "kostl,name,kosar,verak", COSTCENTERS, p)
     from co.seed import STANDARD_CE           # expense / revenue accounts are cost elements (KSB1, order costs)
-    _do(conn, "COSTELEM", "kstar,ktext,katyp", [[k, t, c] for k, t, c in STANDARD_CE if c in (1, 11, 12)]
-        + [["417000", "Subcontracting & external processing", 1], ["805000", "Freight revenue", 11]], p)
+    okb9 = {"233000": "4100", "410000": "4400", "479000": "9100"}   # inventory diff. / scrap / bank charges
+    _do(conn, "COSTELEM", "kstar,ktext,katyp,kostl", [[k, t, c, okb9.get(k, "")] for k, t, c in STANDARD_CE
+                                                      if c in (1, 11, 12)]
+        + [["417000", "Subcontracting & external processing", 1, ""], ["805000", "Freight revenue", 11, ""]], p)
     _do(conn, "ACTTYPE", "lstar,ktext,meinh", ACTTYPES, p)
     _do(conn, "VENDOR", "altkn,ktokk,name,street,pstlz,city,land,telf1,email,stcd1,bankn,bankl,zterm,waers,"
         "ekgrp,plifz,verkf,iban,swift", [v + ["", ""] if len(v) == 17 else v for v in VENDORS], p)

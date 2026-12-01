@@ -126,11 +126,19 @@ def _gl(conn, d, user):
 
 def _costelem(conn, d, user):
     """a cost element: primary (1 costs, 11 revenue, 12 sales deduction) for a G/L account, so that
-    postings with a cost center / order on that account reach controlling; or secondary (41-43 CO only)"""
+    postings with a cost center / order on that account reach controlling; or secondary (41-43 CO only).
+    kostl = default cost center (OKB9) for automatic postings without a CO object (inventory differences,
+    scrapping, bank charges) - without it such a posting is refused (KI 235)"""
     from co.master import create_cost_element
     kstar = (d.get("kstar") or "").strip().upper()
     from mm.util import parse_int
+    kostl = (d.get("kostl") or "").strip().upper()
+    if kostl and not conn.execute("SELECT 1 FROM cost_center WHERE kostl=?", (kostl,)).fetchone():
+        raise MMError("Cost center %s does not exist - load the cost centers first" % kostl, "KI", "248")
     create_cost_element(conn, kstar, d.get("ktext") or kstar, parse_int(d.get("katyp") or "1", "category", 1, 99))
+    if kostl:                                     # OKB9: postings without a CO object go to this cost center
+        from co.master import set_default_aa
+        set_default_aa(conn, kstar, kostl)
     return kstar
 
 
@@ -439,7 +447,7 @@ OBJECTS = [
     ("PURCHGROUP", "Purchasing groups (buyers)", _purchgroup, "ekgrp,text", "04 Purchasing groups", None),
     ("COSTCENTER", "Cost centers", _costcenter, "kostl,name,kosar,khinr,verak", "F1 Cost centers", None),
     ("GL", "G/L accounts", _gl, "hkont,txt,typ,fsv,recon,oi,tax", "F2 GL accounts", None),
-    ("COSTELEM", "Cost elements (G/L expense / revenue accounts in controlling)", _costelem, "kstar,ktext,katyp",
+    ("COSTELEM", "Cost elements (G/L expense / revenue accounts in controlling)", _costelem, "kstar,ktext,katyp,kostl",
      "F7 Cost elements", None),
     ("ACTTYPE", "Activity types (machine / labour hours)", _acttype, "lstar,ktext,meinh,kstar,ccomp",
      "P1 Activity types", None),
@@ -792,7 +800,9 @@ def _sys_record(conn, obj, d):
         return d.get("hkont"), r and {"txt": ("text", r["txt"]), "typ": ("code", r["typ"]), "fsv": ("code", r["fsv"])}
     if obj == "COSTELEM":
         r = one("SELECT * FROM cost_element WHERE kstar=?", ((d.get("kstar") or "").upper(),))
-        return d.get("kstar"), r and {"ktext": ("text", r["ktext"]), "katyp": ("int", r["katyp"])}
+        a = one("SELECT kostl FROM default_aa WHERE kstar=?", ((d.get("kstar") or "").upper(),))
+        return d.get("kstar"), r and {"ktext": ("text", r["ktext"]), "katyp": ("int", r["katyp"]),
+                                      "kostl": ("code", a["kostl"] if a else "")}
     if obj == "ACTTYPE":
         r = one("SELECT * FROM activity_type WHERE lstar=?", ((d.get("lstar") or "").upper(),))
         return d.get("lstar"), r and {"ktext": ("text", r["ktext"]), "meinh": ("code", r["meinh"])}
