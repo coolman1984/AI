@@ -76,11 +76,24 @@ class CeramicDemo(unittest.TestCase):
                             "lgort": "0001", "qty": "10", "kostl": "4800"}], "ADMIN")
         self.assertGreater(n("SELECT COUNT(*) FROM co_item WHERE objnr='KS4800' AND kstar='400000'"), 0)
 
+    def test_inventory_difference_posts_to_the_default_cost_center(self):
+        """MI07 in the ceramic factory: 233000 is a cost element, so it needs its default cost center
+        (OKB9, loaded with the cost element) - otherwise the count could not be posted (KI 235)"""
+        from mm import inventory
+        c = factory()
+        ib = inventory.create(c, "1000", "0001", ["RM-SND"], user="ADMIN")
+        it = inventory.display(c, ib)["items"][0]
+        inventory.count(c, ib, [{"zeili": it["zeili"], "qty": "%.3f" % (it["buchm"] / 1000.0 - 5)}], "ADMIN")
+        inventory.post(c, ib, user="ADMIN", reason="test")
+        self.assertEqual(c.execute("SELECT kostl FROM default_aa WHERE kstar='233000'").fetchone()[0], "4100")
+        self.assertGreater(c.execute("SELECT COUNT(*) FROM co_item WHERE objnr='KS4100' AND kstar='233000'")
+                           .fetchone()[0], 0)
+
     def test_cost_element_takeover_object(self):
         from mm import dataimport
         c = factory()
-        r = dataimport.run(c, "COSTELEM", "kstar,ktext,katyp\n400900,Consumption subcontracting,1\n123,x,1\n", "ADMIN", simulate=True)
-        self.assertEqual([x["status"] for x in r["log"]], ["S", "E"])
+        r = dataimport.run(c, "COSTELEM", "kstar,ktext,katyp,kostl\n400900,Consumption subcontracting,1,4800\n123,x,1,\n417000,x,1,XX99\n", "ADMIN", simulate=True)
+        self.assertEqual([x["status"] for x in r["log"]], ["S", "E", "E"])
 
     def test_not_on_top_of_existing_data(self):
         from mm import demo_ceramic

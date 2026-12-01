@@ -361,7 +361,7 @@ Message class + number as shown in the status bar (e.g. `AU 906`). 916 codes. `�
 | KI | 181 | Sender and receiver are identical | `co/actual.py` |
 | KI | 235 | Enter a receiver (cost center or order) / Account … requires an assignment to a CO object / Cost center … does not exist | `co/actual.py`, `co/integration.py`, `mm/posting.py` |
 | KI | 236 | Revenue account … requires a profitability segment (post via billing) | `co/integration.py` |
-| KI | 248 | Cost center … does not exist / Cost center … does not exist (costing view) / Item …: cost center … does not exist | `co/actual.py`, `co/integration.py`, `co/planning.py`, `fi/aa.py`, `pp/master.py`, `pp/service.py`, `pur/po.py`, `pur/pr.py` |
+| KI | 248 | Cost center … does not exist / Cost center … does not exist - load the cost centers first / Cost center … does not exist (costing view) / Item …: cost center … does not exist | `co/actual.py`, `co/integration.py`, `co/planning.py`, `fi/aa.py`, `mm/dataimport.py`, `pp/master.py`, `pp/service.py`, `pur/po.py`, `pur/pr.py` |
 | KI | 400 | Period …/… is locked in Controlling for actual postings (OKP1) - unlock it or post into an open period | `co/closing.py` |
 | KI | 999 | CO document is not balanced (internal error) | `co/core.py` |
 | KK | 001 | Statistical key figure … does not exist | `co/planning.py` |
