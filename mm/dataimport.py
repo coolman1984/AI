@@ -124,6 +124,16 @@ def _gl(conn, d, user):
     return d.get("hkont")
 
 
+def _costelem(conn, d, user):
+    """a cost element: primary (1 costs, 11 revenue, 12 sales deduction) for a G/L account, so that
+    postings with a cost center / order on that account reach controlling; or secondary (41-43 CO only)"""
+    from co.master import create_cost_element
+    kstar = (d.get("kstar") or "").strip().upper()
+    from mm.util import parse_int
+    create_cost_element(conn, kstar, d.get("ktext") or kstar, parse_int(d.get("katyp") or "1", "category", 1, 99))
+    return kstar
+
+
 def _costcenter(conn, d, user):
     from mm.master import create_cost_center
     create_cost_center(conn, (d.get("kostl") or "").upper(), d.get("name"), d.get("kosar") or "",
@@ -429,6 +439,8 @@ OBJECTS = [
     ("PURCHGROUP", "Purchasing groups (buyers)", _purchgroup, "ekgrp,text", "04 Purchasing groups", None),
     ("COSTCENTER", "Cost centers", _costcenter, "kostl,name,kosar,khinr,verak", "F1 Cost centers", None),
     ("GL", "G/L accounts", _gl, "hkont,txt,typ,fsv,recon,oi,tax", "F2 GL accounts", None),
+    ("COSTELEM", "Cost elements (G/L expense / revenue accounts in controlling)", _costelem, "kstar,ktext,katyp",
+     "F7 Cost elements", None),
     ("ACTTYPE", "Activity types (machine / labour hours)", _acttype, "lstar,ktext,meinh,kstar,ccomp",
      "P1 Activity types", None),
     ("VENDOR", "Vendors (with bank data)", _vendor,
@@ -778,6 +790,9 @@ def _sys_record(conn, obj, d):
     if obj == "GL":
         r = one("SELECT * FROM gl_account WHERE hkont=?", (d.get("hkont"),))
         return d.get("hkont"), r and {"txt": ("text", r["txt"]), "typ": ("code", r["typ"]), "fsv": ("code", r["fsv"])}
+    if obj == "COSTELEM":
+        r = one("SELECT * FROM cost_element WHERE kstar=?", ((d.get("kstar") or "").upper(),))
+        return d.get("kstar"), r and {"ktext": ("text", r["ktext"]), "katyp": ("int", r["katyp"])}
     if obj == "ACTTYPE":
         r = one("SELECT * FROM activity_type WHERE lstar=?", ((d.get("lstar") or "").upper(),))
         return d.get("lstar"), r and {"ktext": ("text", r["ktext"]), "meinh": ("code", r["meinh"])}
@@ -899,14 +914,14 @@ def _verify_group(conn, obj, items, diffs, sheet):
 
 
 VERIFIABLE = ("PLANT", "SLOC", "MATGROUP", "PURCHGROUP", "VENDOR", "MATERIAL", "INFOREC", "PO", "CUSTOMER",
-              "COSTCENTER", "GL", "ACTTYPE", "BIN", "WORKCENTER", "ORGUNIT", "EMPLOYEE", "PRICE", "CUSTOMER_OI",
+              "COSTCENTER", "GL", "COSTELEM", "ACTTYPE", "BIN", "WORKCENTER", "ORGUNIT", "EMPLOYEE", "PRICE", "CUSTOMER_OI",
               "VENDOR_OI", "ASSET", "STOCK", "GL_BALANCE", "LOAN_OPEN")
 _SKIP = {"VENDOR": {"altkn", "lifnr", "ekorg", "stceg"}, "MATERIAL": {"matnr", "sales.vkorg", "sales.vtweg",
                                                                     "sales.kbetr"},
          "INFOREC": {"lifnr", "matnr", "werks"}, "PLANT": {"werks"}, "SLOC": {"werks", "lgort"},
          "MATGROUP": {"matkl"}, "PURCHGROUP": {"ekgrp"},
          "CUSTOMER": {"kunnr", "sales.vtweg", "sales.spart", "sales.kdgrp", "sales.bzirk", "sales.inco1", "sales.inco2"},
-         "COSTCENTER": {"kostl"}, "GL": {"hkont"}, "ACTTYPE": {"lstar"}, "BIN": {"werks", "lgort", "lgpla"},
+         "COSTCENTER": {"kostl"}, "GL": {"hkont"}, "COSTELEM": {"kstar"}, "ACTTYPE": {"lstar"}, "BIN": {"werks", "lgort", "lgpla"},
          "WORKCENTER": {"arbpl", "werks"}, "ORGUNIT": {"orgeh"}, "EMPLOYEE": {"old_pernr"},
          "PRICE": {"kunnr", "matnr", "datab", "datbi"}, "CUSTOMER_OI": {"kunnr", "xblnr", "budat", "zterm", "credit", "text"},
          "VENDOR_OI": {"lifnr", "xblnr", "budat", "zterm", "credit", "text"},

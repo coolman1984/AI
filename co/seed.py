@@ -52,27 +52,31 @@ def _periods_from(start):
     return out
 
 
+# the standard cost elements (primary = G/L expense / revenue accounts, secondary = CO only)
+STANDARD_CE = [
+    ("400000", "Consumption raw materials", 1), ("410000", "Scrapping", 1),
+    ("233000", "Inventory differences", 1), ("420000", "Direct wages", 1),
+    ("430000", "Salaries", 1), ("440000", "Social security", 1),
+    ("450000", "Energy", 1), ("460000", "Rent", 1), ("470000", "Depreciation", 1),
+    ("475000", "External maintenance services", 1), ("476000", "Office & IT", 1),
+    ("477000", "Marketing & advertising", 1), ("478000", "Freight out", 1),
+    ("895000", "Factory output production orders", 1),
+    ("800000", "Sales revenue domestic", 11), ("800100", "Sales revenue export", 11),
+    ("880000", "Sales deductions", 12),
+    ("479000", "Bank charges", 1), ("479500", "Audit & legal fees", 1),
+    ("615000", "ILA machine hours", 43), ("616000", "ILA labor hours", 43),
+    ("617000", "ILA maintenance hours", 43),
+    ("650000", "Assessment internal services", 42),
+    ("690000", "Assessment to CO-PA", 42),
+    ("655000", "Material overhead", 41), ("656000", "Production overhead", 41),
+    ("649000", "Settlement to cost center", 21),
+    ("649100", "Settlement to CO-PA", 21),
+]
+
+
 # ====================================================================== master
 def master(conn):
-    ce = [
-        ("400000", "Consumption raw materials", 1), ("410000", "Scrapping", 1),
-        ("233000", "Inventory differences", 1), ("420000", "Direct wages", 1),
-        ("430000", "Salaries", 1), ("440000", "Social security", 1),
-        ("450000", "Energy", 1), ("460000", "Rent", 1), ("470000", "Depreciation", 1),
-        ("475000", "External maintenance services", 1), ("476000", "Office & IT", 1),
-        ("477000", "Marketing & advertising", 1), ("478000", "Freight out", 1),
-        ("895000", "Factory output production orders", 1),
-        ("800000", "Sales revenue domestic", 11), ("800100", "Sales revenue export", 11),
-        ("880000", "Sales deductions", 12),
-        ("479000", "Bank charges", 1), ("479500", "Audit & legal fees", 1),
-        ("615000", "ILA machine hours", 43), ("616000", "ILA labor hours", 43),
-        ("617000", "ILA maintenance hours", 43),
-        ("650000", "Assessment internal services", 42),
-        ("690000", "Assessment to CO-PA", 42),
-        ("655000", "Material overhead", 41), ("656000", "Production overhead", 41),
-        ("649000", "Settlement to cost center", 21),
-        ("649100", "Settlement to CO-PA", 21),
-    ]
+    ce = STANDARD_CE
     for k, t, c in ce:
         com.create_cost_element(conn, k, t, c)
     for g, t, p in [("H1000", "Factory Egypt (standard hierarchy)", ""),
