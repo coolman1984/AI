@@ -176,10 +176,11 @@ def hr_payroll_act(req, q, act):
     y, p = _yp(req.body)
     if act in ("run", "simulate"):
         r = payroll.run(c, y, p, req.user, simulate=act == "simulate")
-        return {"status": r["status"], "results": [_pay_out(dict(x)) for x in r["results"]], "totals": _pay_out(r["totals"]),
+        net = r["totals"]["net"]                    # cents - read before _pay_out converts the totals to EGP
+        return {"status": r["status"], "results": [_pay_out(dict(x)) for x in r["results"]], "totals": _pay_out(dict(r["totals"])),
                 "message": "Payroll %04d/%02d %s for %d employees - net pay %s EGP"
                            % (y, p, "simulated" if act == "simulate" else "released", len(r["results"]),
-                              amt_out(r["totals"]["net"]))}
+                              "{:,.2f}".format(amt_out(net)))}
     if act == "post":
         return payroll.post(c, y, p, req.user)
     if act == "reverse":

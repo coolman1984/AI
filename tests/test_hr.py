@@ -91,6 +91,25 @@ class Time(unittest.TestCase):
 
 
 class Payroll(unittest.TestCase):
+    def test_payroll_message_shows_the_real_net_pay(self):
+        """Bug: the payroll screen message showed the net pay 100 times too small and unformatted
+        (5365.6211 instead of 536,562.11) - the totals were converted to EGP twice."""
+        from hr import payroll
+        import web.hr_api as H
+        c = system()
+        net = sum(x["net"] for x in payroll.run(c, 2026, 11, U, simulate=True)["results"])
+        old = H.db
+        H.db = lambda: c
+        try:
+            class Req:
+                body = {"gjahr": 2026, "perio": 11, "year": 2026, "period": 11}
+                user = U
+            r = H.hr_payroll_act(Req(), {}, "simulate")
+        finally:
+            H.db = old
+        self.assertIn("net pay {:,.2f} EGP".format(net / 100.0), r["message"])
+        self.assertEqual(r["totals"]["net"], net / 100.0)
+
     def test_egyptian_payroll_calculation(self):
         from hr import engine, payroll
         c = system()

@@ -11,7 +11,7 @@ something new (newest entries at the top of each section).
 * **Delivery:** every change goes to a pull request that is **merged automatically** (no asking).
   After the merge a zip of the whole program is delivered:
   `git archive --format=zip --prefix=NERP/ HEAD` → `NERP_vNN.zip` (version +1 each time; last
-  delivered: **NERP_v63**).
+  delivered: **NERP_v64**).
 * **Documentation in every pull request** (see section 5 and `CLAUDE.md`), so no knowledge is lost.
 * **GitHub Actions budget is used up:** run `check_all` and the browser sweep locally and say so in
   the pull request.
@@ -56,6 +56,10 @@ something new (newest entries at the top of each section).
 | 2026-11 | Notifications scheduler runs as a thread started in `run.py` | No extra service to install |
 
 ## 3. Traps in the code (read before you touch these)
+
+* **`_pay_out()` in `web/hr_api.py` converts a dict to EGP in place.** Read any cent value you still
+  need (e.g. the net pay for the message) before calling it, and pass a copy (`dict(...)`). Found while
+  recording the HR training video: the payroll message showed the net pay 100x too small (test H2R-04).
 
 * **i18n:** a text is translated only when it reaches the DOM through `App.h()` (or `I18N.frame` for
   index.html). Text set with `textContent` / `innerHTML` stays English - use `h()` or `I18N.t()`. The lookup

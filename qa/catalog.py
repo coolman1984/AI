@@ -434,7 +434,7 @@ PROCESSES = [
              ("H2R-01", "Hiring checks, change documents, leaving", "PA40 PA30 PA20", "Invalid data refused; changes logged; position freed", ["test_hr.Personnel.test_hire_checks_change_documents_and_leaving"]),
              ("H2R-02", "Organization, positions and headcount", "PPOME ZHR_HEADCOUNT", "Units and positions; headcount = employees", ["test_hr.Personnel.test_organization_positions_and_headcount"]),
              ("H2R-03", "Leave quota, casual limit, overlap, approval", "PA61 PT50 ZLEAVE", "Quota and rules enforced; nobody approves own leave", ["test_hr.Time.test_leave_quota_casual_limit_overlap_and_approval"]),
-             ("H2R-04", "Egyptian payroll calculation", "PC00_M99_CALC", "Overtime, unpaid leave, SI limits, tax brackets, martyrs' fund exact", ["test_hr.Payroll.test_egyptian_payroll_calculation"]),
+             ("H2R-04", "Egyptian payroll calculation", "PC00_M99_CALC", "Overtime, unpaid leave, SI limits, tax brackets, martyrs' fund exact; the screen message shows the real net pay", ["test_hr.Payroll.test_egyptian_payroll_calculation", "test_hr.Payroll.test_payroll_message_shows_the_real_net_pay"]),
              ("H2R-05", "Posting, reversal, bank transfer", "PC00_M99_CIPE PC00_M99_DTA", "FI document = payroll; CO cost centers charged; payable cleared", ["test_hr.Payroll.test_run_post_pay_reverse_and_books"]),
              ("H2R-06", "Payslip", "PC00_M99_CEDT ZLEAVE", "Payslip printed from the payroll result", ["test_hr.Payroll.test_payslip_form"]),
              ("H2R-08", "Salary in USD", "PA30 PC00_M99_CALC PC00_M99_DTA", "Insurance and tax on the EGP amount; net pay transferred in USD", ["test_hr.Payroll.test_usd_salary_insurance_and_tax_in_egp_paid_in_usd"]),
