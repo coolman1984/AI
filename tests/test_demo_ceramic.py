@@ -60,6 +60,28 @@ class CeramicDemo(unittest.TestCase):
         self.assertGreater(r["ok"], 150)
         self.assertEqual(dataimport.takeover_balance(c), 0)
 
+    def test_costs_reach_controlling(self):
+        """the expense accounts are cost elements: a goods issue to a cost center or a production order
+        and the payroll reach controlling (KSB1 / order costs), not only the G/L"""
+        c = factory()
+        n = lambda sql, *a: c.execute(sql, a).fetchone()[0]
+        self.assertEqual(n("SELECT katyp FROM cost_element WHERE kstar='400000'"), 1)
+        self.assertEqual(n("SELECT katyp FROM cost_element WHERE kstar='800000'"), 11)
+        # the production orders of this month carry their material costs
+        self.assertGreater(n("SELECT COUNT(*) FROM co_item WHERE objnr LIKE 'OR%' AND kstar='400000'"), 0)
+        # a goods issue to the lab cost center (201) is a cost on that cost center
+        from mm.posting import post_goods_movement
+        from mm.util import today
+        post_goods_movement(c, {"budat": today().isoformat()}, [{"bwart": "201", "matnr": "RM-CLR", "werks": "1000",
+                            "lgort": "0001", "qty": "10", "kostl": "4800"}], "ADMIN")
+        self.assertGreater(n("SELECT COUNT(*) FROM co_item WHERE objnr='KS4800' AND kstar='400000'"), 0)
+
+    def test_cost_element_takeover_object(self):
+        from mm import dataimport
+        c = factory()
+        r = dataimport.run(c, "COSTELEM", "kstar,ktext,katyp\n400900,Consumption subcontracting,1\n123,x,1\n", "ADMIN", simulate=True)
+        self.assertEqual([x["status"] for x in r["log"]], ["S", "E"])
+
     def test_not_on_top_of_existing_data(self):
         from mm import demo_ceramic
         from mm.util import MMError

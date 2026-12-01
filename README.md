@@ -426,7 +426,7 @@ version with consistent sample data. Load them in this order:
 | 1 | NERP_1_Purchasing | plants, storage locations, material groups, buyers, vendors, materials, vendor prices, open purchase orders |
 | 2 | NERP_2_Sales | product groups, customers (with credit limit), products, customer prices, open sales orders |
 | 3 | NERP_3_Warehouse | storage bins, opening stock with value |
-| 4 | NERP_4_Finance | cost centers, extra G/L accounts, opening balances, open customer and vendor invoices, fixed assets |
+| 4 | NERP_4_Finance | cost centers, extra G/L accounts, cost elements (expense / revenue accounts that must reach controlling), opening balances, open customer and vendor invoices, fixed assets |
 | 5 | NERP_5_Production | activity types, work centers / lines, bills of material, routings |
 | 6 | NERP_6_HR | org units, employees with salary, open loans / advances |
 

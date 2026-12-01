@@ -6,6 +6,8 @@ Every merged pull request, newest first (from the git history). Details: the pul
 
 | PR | Date | Change |
 |---|---|---|
+| [#71](https://github.com/coolman1984/AI/pull/71) | 2026-12-01 | Fix payroll message: net pay shown 100x too small |
+| [#70](https://github.com/coolman1984/AI/pull/70) | 2026-11-29 | Arabic / English language switch (Arabic menu, 579 screen titles, ~3,000 texts, RTL) |
 | [#69](https://github.com/coolman1984/AI/pull/69) | 2026-11-28 | Sales plan phase 1: network server (HTTPS), checked daily backups, company profile, stronger passwords, load test |
 | [#68](https://github.com/coolman1984/AI/pull/68) | 2026-11-25 | Customs as its own module (menu, authorization area, role, report) |
 | [#67](https://github.com/coolman1984/AI/pull/67) | 2026-11-25 | Customs module: import / export clearance and temporary admission |
