@@ -2549,6 +2549,7 @@ window.NERP_AR = {
 "Run payroll (release)": "تشغيل المرتبات (اعتماد)",
 "Run the agent": "شغّل الوكيل",
 "Run the end-to-end process tests after every change - Test Center (ZQA_TEST)": "شغّل اختبارات العمليات الشاملة بعد كل تعديل - مركز الاختبار (ZQA_TEST)",
+"Run the selected tasks now? Requisitions, requests for quotation, purchase orders and reminder letters are created in your name.": "تنفّذ المهام المحددة دلوقتي؟ طلبات الشراء وطلبات عروض الأسعار وأوامر الشراء وخطابات التذكير هتتعمل باسمك.",
 "Running again": "رجع يشتغل",
 "Runs": "التشغيلات",
 "S Debit": "S مدين",

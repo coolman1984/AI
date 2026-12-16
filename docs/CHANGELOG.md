@@ -6,6 +6,9 @@ Every merged pull request, newest first (from the git history). Details: the pul
 
 | PR | Date | Change |
 |---|---|---|
+| [#74](https://github.com/coolman1984/AI/pull/74) | 2026-12-16 | Automation module: Agent procurement (ZAUTO_PUR, ZAUTO_LOG) |
+| [#73](https://github.com/coolman1984/AI/pull/73) | 2026-12-01 | Cost elements: default cost center in the takeover (inventory differences post again) |
+| [#72](https://github.com/coolman1984/AI/pull/72) | 2026-12-01 | Costs reach controlling: cost elements as a takeover object (ceramic demo fix) |
 | [#71](https://github.com/coolman1984/AI/pull/71) | 2026-12-01 | Fix payroll message: net pay shown 100x too small |
 | [#70](https://github.com/coolman1984/AI/pull/70) | 2026-11-29 | Arabic / English language switch (Arabic menu, 579 screen titles, ~3,000 texts, RTL) |
 | [#69](https://github.com/coolman1984/AI/pull/69) | 2026-11-28 | Sales plan phase 1: network server (HTTPS), checked daily backups, company profile, stronger passwords, load test |
