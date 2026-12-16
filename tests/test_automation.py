@@ -169,5 +169,133 @@ class Agent(unittest.TestCase):
         self.assertIn(p["do"], ("pr", "rfq"))
 
 
+def ceramic():
+    from mm import demo_ceramic
+    c = connect(":memory:")
+    demo_ceramic.load(c)
+    return c
+
+
+def ids(d, step, kind="ACTION"):
+    return [t["id"] for t in tasks(d, step, kind) if t["status"] == "OPEN"]
+
+
+class Sales(unittest.TestCase):
+    """Agent sales (ZAUTO_SD / ZAUTO_SD_LOG): deliveries, goods issue, billing, quotations, dunning."""
+    def setUp(self):
+        util.set_clock(fixture.FIXED)
+
+    def tearDown(self):
+        util.set_clock(fixture.FIXED)
+
+    def test_delivery_goods_issue_and_billing_one_run_after_the_other(self):
+        from auto import sales as S
+        c = ceramic()
+        d = S.run(c, "SALES1")
+        self.assertEqual(sorted(t["obj"] for t in tasks(d, "DLV", "ACTION")), ["30000005", "30000006"])
+        self.assertEqual(c.execute("SELECT COUNT(*) FROM sd_likp WHERE vgbel IN ('30000005','30000006')").fetchone()[0], 0)
+        r = S.decide(c, ids(d, "DLV"), "SALES1")
+        self.assertEqual([x["status"] for x in r["results"]], ["DONE", "DONE"])
+        dl = [x[0] for x in c.execute("SELECT vbeln FROM sd_likp WHERE vgbel IN ('30000005','30000006') AND wbstk<>'C'")]
+        self.assertEqual(len(dl), 2)
+        d = S.run(c, "SALES1")                                         # the deliveries are no longer due
+        self.assertEqual(tasks(d, "DLV", "ACTION"), [])
+        self.assertEqual(sorted(t["obj"] for t in tasks(d, "GI", "ACTION")), sorted(dl))
+        S.decide(c, ids(d, "GI"), "SALES1")
+        self.assertEqual(c.execute("SELECT COUNT(*) FROM sd_likp WHERE vbeln IN (?,?) AND wbstk='C'", dl).fetchone()[0], 2)
+        d = S.run(c, "SALES1")
+        bil = [t for t in tasks(d, "BIL", "ACTION") if t["obj"] in dl]
+        self.assertEqual(len(bil), 2)
+        before = c.execute("SELECT COUNT(*) FROM billing").fetchone()[0]
+        r = S.decide(c, [t["id"] for t in bil], "SALES1")
+        self.assertTrue(all(x["status"] == "DONE" for x in r["results"]), r)
+        self.assertEqual(c.execute("SELECT COUNT(*) FROM billing").fetchone()[0], before + 2)
+        h = S.history(c)
+        self.assertEqual(sum(x["done"] for x in h["runs"]), 6)
+
+    def test_credit_block_stays_information_and_dunning_runs_on_approval(self):
+        from auto import sales as S
+        c = ceramic()
+        c.execute("UPDATE sd_vbak SET cmgst='B' WHERE vbeln='30000005'")
+        d = S.run(c, "SALES1")
+        blocked = [t for t in tasks(d, "DLV") if t["obj"] == "30000005"]
+        self.assertEqual([(t["kind"], t["what"], t["tcode"]) for t in blocked], [("INFO", "Order blocked for credit", "VKM1")])
+        ar = tasks(d, "AR", "ACTION")
+        self.assertEqual(len(ar), 1)
+        S.decide(c, [ar[0]["id"]], "SALES1")
+        self.assertEqual(S.today(c)["tasks"][[t["id"] for t in S.today(c)["tasks"]].index(ar[0]["id"])]["status"], "DONE")
+        d = S.run(c, "SALES1")                                         # the letters went out - nothing due today
+        self.assertEqual(tasks(d, "AR"), [])
+
+    def test_a_task_of_another_agent_is_refused(self):
+        from auto import sales as S, warehouse as W
+        c = ceramic()
+        d = S.run(c, "SALES1")
+        with self.assertRaises(MMError) as e:
+            W.decide(c, [d["tasks"][0]["id"]], "WH1")
+        self.assertEqual((e.exception.msg_class, e.exception.msg_no), ("ZA", "004"))
+
+    def test_menu_areas_of_the_agents(self):
+        from sec import auth, config
+        cat = auth.catalog()
+        for t, area in (("ZAUTO_SD", "SD"), ("ZAUTO_SD_LOG", "SD"), ("ZAUTO_MM", "MM"), ("ZAUTO_MM_LOG", "MM")):
+            self.assertEqual(cat.get(t), {area}, t)
+        self.assertEqual(auth.area_of_path("/api/sd/auto/run"), "SD")
+        self.assertEqual(auth.area_of_path("/api/wm/auto/decide"), "MM")
+        clerk = {"roles": ["SALES_CLERK"], "tcodes": config.DEMO_ROLES["SALES_CLERK"][1], "auths": []}
+        self.assertTrue(auth.tcode_allowed(clerk, "ZAUTO_SD"))
+        self.assertFalse(auth.tcode_allowed(clerk, "ZAUTO_MM"))
+        self.assertFalse(auth.tcode_allowed(clerk, "ZAUTO_PUR"))
+        wh = {"roles": ["WAREHOUSE"], "tcodes": config.DEMO_ROLES["WAREHOUSE"][1], "auths": []}
+        self.assertTrue(auth.tcode_allowed(wh, "ZAUTO_MM"))
+        self.assertFalse(auth.tcode_allowed(wh, "ZAUTO_SD"))
+
+
+class Warehouse(unittest.TestCase):
+    """Agent warehouse (ZAUTO_MM / ZAUTO_MM_LOG): receipts, inspection, production supply, cycle counts, stock health."""
+    def setUp(self):
+        util.set_clock(fixture.FIXED)
+
+    def tearDown(self):
+        util.set_clock(fixture.FIXED)
+
+    def test_cycle_count_a_few_per_day_and_never_the_differences(self):
+        from auto import warehouse as W
+        c = ceramic()
+        d = W.run(c, "WH1")
+        cnt = tasks(d, "CNT", "ACTION")
+        self.assertTrue(cnt)
+        self.assertTrue(all(len(t["facts"]) <= W.COUNT_PER_DAY for t in cnt))
+        first = cnt[0]
+        mats = sorted(f[1].split(" · ")[0] for f in first["facts"])
+        W.decide(c, [first["id"]], "WH1")
+        iblnr = c.execute("SELECT MAX(iblnr) FROM inv_doc").fetchone()[0]
+        got = sorted(x[0] for x in c.execute("SELECT matnr FROM inv_doc_item WHERE iblnr=?", (iblnr,)))
+        self.assertEqual(got, mats)
+        d = W.run(c, "WH1")                                            # counted materials are not proposed again
+        again = [f[1].split(" · ")[0] for t in tasks(d, "CNT", "ACTION") for f in t["facts"]]
+        self.assertFalse(set(again) & set(mats))
+        self.assertEqual(tasks(d, "DIF"), [])
+
+    def test_production_supply_waits_for_stock_then_issues_on_approval(self):
+        from auto import warehouse as W
+        c = ceramic()
+        d = W.run(c, "WH1")
+        prd = tasks(d, "PRD")
+        self.assertTrue(prd and all(t["kind"] == "INFO" for t in prd))
+        aufnr = prd[0]["obj"]
+        from mm.posting import post_goods_movement
+        for m, lg in c.execute("SELECT DISTINCT matnr, lgort FROM pp_resb WHERE aufnr=?", (aufnr,)).fetchall():
+            post_goods_movement(c, {"budat": util.today()}, [{"bwart": "561", "matnr": m, "werks": "1000",
+                                                               "lgort": lg, "qty": "100000", "amount": "100000"}], "WH1")
+        d = W.run(c, "WH1")
+        act = [t for t in tasks(d, "PRD", "ACTION") if t["obj"] == aufnr]
+        self.assertEqual(len(act), 1)
+        before = c.execute("SELECT COUNT(*) FROM mat_doc_item WHERE bwart='261'").fetchone()[0]
+        r = W.decide(c, [act[0]["id"]], "WH1")
+        self.assertEqual(r["results"][0]["status"], "DONE", r)
+        self.assertGreater(c.execute("SELECT COUNT(*) FROM mat_doc_item WHERE bwart='261'").fetchone()[0], before)
+
+
 if __name__ == "__main__":
     unittest.main()

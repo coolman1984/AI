@@ -17,6 +17,8 @@ const MENU = [
   ]],
   ["Automation", [
     ["Agent procurement", ["ZAUTO_PUR", "ZAUTO_LOG"]],
+    ["Agent sales", ["ZAUTO_SD", "ZAUTO_SD_LOG"]],
+    ["Agent warehouse", ["ZAUTO_MM", "ZAUTO_MM_LOG"]],
   ]],
   ["Sales", [
     ["1-1 Common - Basic Config", ["ZSD_CONF", "VOV8", "V/06", "V/08", "VKOA"]],

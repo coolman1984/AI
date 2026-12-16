@@ -2,7 +2,7 @@
 
 # Process test catalog
 
-10 processes, 208 test cases.
+10 processes, 210 test cases.
 
 Every business process has test cases; each case is proven by unit tests (run by `python tools/qa/check_all.py` and screen ZQA_TEST).
 
@@ -37,6 +37,7 @@ From the customer request to the cash in the bank: price, promise, ship, bill, c
 | O2C-23 | Quotation follow-up, sales configuration and month-end | ZSD_QFU ZSD_CONF ZSD_CLOSE | Conversion and hit rate; settings displayed; open sales work in order | `test_sd_mm_ext.SalesFollowUp.test_quotations_config_and_month_end` |
 | O2C-24 | Tiles sold in m2, boxes or pallets | VA01 ZTILE_LOTS | Order quantity rounded up to full boxes, BOX / PAL converted to m2, wrong units refused; delivery packing = boxes, pallets, gross weight | `test_tile.Packing.test_boxes_pallets_and_rounding`<br>`test_tile.Packing.test_order_in_pallets_and_packing_list` |
 | O2C-25 | Export channel, export report and export documents | ZSD_EXPORT | Foreign customers in channel 20, VAT 0, report per country; packing list and certificate of origin data with HS code; takeover adds the export sales view to an existing material | `test_tile.Export.test_export_channel_report_and_origin`<br>`test_tile.Export.test_takeover_material_line_adds_the_export_channel` |
+| O2C-26 | Automation - Agent sales: one button prepares the sales day, a person approves | ZAUTO_SD ZAUTO_SD_LOG | One run proposes deliveries for due orders with stock, goods issues for open deliveries, invoices from the billing due list, calls for expiring quotations and a dunning run; orders blocked for credit, with a delivery block or incomplete stay information (VKM1 / VA02 / V.02); nothing is created before approval; approval runs VL01N / VL02N / VF01 / F150; a task of another agent is refused; menu area SD | `test_automation.Sales.test_delivery_goods_issue_and_billing_one_run_after_the_other`<br>`test_automation.Sales.test_credit_block_stays_information_and_dunning_runs_on_approval`<br>`test_automation.Sales.test_a_task_of_another_agent_is_refused`<br>`test_automation.Sales.test_menu_areas_of_the_agents` |
 
 ## P2P - Procure to Pay
 
@@ -149,6 +150,7 @@ Right quantity, right bin, right value - first in, first out.
 | INV-12 | Count without difference | MI04 MI07 | Document closed, nothing posted | `test_golive.PhysicalInventory.test_zero_difference_closes_without_posting` |
 | INV-13 | MM periods and stock on a posting date | MMPV MMRV MB5B | Only open periods; MB5B = valuation | `test_golive.Periods.test_mm_period_and_stock_on_posting_date` |
 | INV-14 | Stock aging, ABC analysis, coverage and warehouse month-end | ZMM_AGING ZMM_ABC ZMM_COVER ZMM_CONF ZMM_CLOSE | Aging buckets add up to the stock value; A = 80 % of consumption value, saved for cycle counting; days of stock = stock / daily use | `test_sd_mm_ext.WarehouseAnalysis.test_aging_abc_coverage_and_month_end` |
+| INV-15 | Automation - Agent warehouse: one button prepares the warehouse day, a person approves | ZAUTO_MM ZAUTO_MM_LOG | One run lists expected receipts, open inspection lots, components for released production orders, cycle counts by ABC class (at most a few materials per storage location and day), counts not entered, count differences and stock health; approval issues components (261) and creates count documents; differences are never posted by the agent; menu area MM | `test_automation.Warehouse.test_cycle_count_a_few_per_day_and_never_the_differences`<br>`test_automation.Warehouse.test_production_supply_waits_for_stock_then_issues_on_approval` |
 
 ## R2R - Record to Report
 

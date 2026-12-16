@@ -157,6 +157,39 @@ task. The agent **never** releases, posts, pays or sends anything by itself.
 - Authorization: the purchasing area (role BUYER / PURCH_MANAGER); the screens are under the menu
   folder "Automation", the API under `/api/pur/auto/`.
 
+## Automation - Agent sales (menu "Automation > Agent sales": ZAUTO_SD, ZAUTO_SD_LOG)
+
+The same idea for the sales department: one button prepares the sales day, a person approves.
+
+- **ZAUTO_SD - today's tasks** (plant, **Run the agent** F8). Five steps:
+  - **Deliveries** - sales orders due today or earlier with stock: *Create delivery* (VL01N on approval).
+    Orders blocked for credit (released in VKM1), with a delivery block (VA02), incomplete (V.02) or
+    without enough stock are shown for information only.
+  - **Goods issue** - deliveries not issued yet: *Post goods issue* (VL02N on approval).
+  - **Billing** - the billing due list: *Create invoice* (VF01 on approval); a billing block is information.
+  - **Quotations** - quotations that expire soon: call the customer (VA23).
+  - **Receivables** - customers past their due date: *Run dunning* (F150 on approval).
+  The agent never releases credit, sends electronic invoices or changes prices.
+- **ZAUTO_SD_LOG - history** of runs and decisions.
+- Authorization: the sales area (role SALES_CLERK and others with SD); API under `/api/sd/auto/`.
+
+## Automation - Agent warehouse (menu "Automation > Agent warehouse": ZAUTO_MM, ZAUTO_MM_LOG)
+
+- **ZAUTO_MM - today's tasks.** Six steps:
+  - **Expected receipts** - purchase order items due today / tomorrow, per vendor (prepare the receiving, MIGO).
+  - **Quality inspection** - inspection lots waiting for a decision (QA32).
+  - **Production supply** - released production orders that need their components by tomorrow:
+    *Issue components to production* (goods issue 261 on approval); not enough stock = information.
+  - **Cycle counting** - materials due for a count by ABC class, **at most 5 per storage location and day**
+    (a count blocks movements of its materials until it is posted): *Create count document* (MI01 on
+    approval); counts created more than 3 days ago and not entered are a reminder (MI04).
+  - **Count differences** - counted documents waiting for posting: information only; MI07 needs its own
+    authorization and the agent never posts differences.
+  - **Stock health** - stock that runs out within 14 days, stock older than a year, blocked stock.
+- **ZAUTO_MM_LOG - history.**
+- Authorization: the materials area (role WAREHOUSE / QUALITY with MM); API under `/api/wm/auto/`.
+- A task approved in the wrong agent's screen is refused (message ZA 004).
+
 ## Daily Review - ZDAY (first icon on the home page)
 
 What happened on the day in every module - sales, production, inventory, purchasing, quality,

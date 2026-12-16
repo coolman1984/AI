@@ -6,6 +6,7 @@ Every merged pull request, newest first (from the git history). Details: the pul
 
 | PR | Date | Change |
 |---|---|---|
+| [#75](https://github.com/coolman1984/AI/pull/75) | 2026-12-16 | Agent procurement: approval question in Arabic |
 | [#74](https://github.com/coolman1984/AI/pull/74) | 2026-12-16 | Automation module: Agent procurement (ZAUTO_PUR, ZAUTO_LOG) |
 | [#73](https://github.com/coolman1984/AI/pull/73) | 2026-12-01 | Cost elements: default cost center in the takeover (inventory differences post again) |
 | [#72](https://github.com/coolman1984/AI/pull/72) | 2026-12-01 | Costs reach controlling: cost elements as a takeover object (ceramic demo fix) |

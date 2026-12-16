@@ -63,7 +63,7 @@ in `MM_HOSTS`). In both modes a backup thread (`sec.backups.scheduler`) writes o
 | `tax` | Egyptian taxes: law register, returns (VAT form 10, WHT form 41, salary form 4, CIT), e-invoice (ETA), tax audit, adviser review | `rules`, `returns`, `eta`, `audit`, `review` |
 | `hr` | HR and Egyptian payroll: employees, org, leave, payroll, posting to FI/CO; skills matrix; time clock and evaluation; training, appraisal, end of service; HR analytics | `engine`, `payroll`, `extras`, `reports`, `skills`, `time`, `talent`, `analytics` |
 | `extaudit` | External audit for audit firms (Egyptian Accounting Standards): engagement, materiality, PBC list, queries, adjustments, analytics, Excel pack | `engagement`, `analytics`, `pack`, `standards` |
-| `auto` | Automation: agents that prepare a department's daily work for one-click approval. `procurement` = Agent procurement (ZAUTO_PUR / ZAUTO_LOG): reads the system, stores proposed tasks (`auto_run`, `auto_task` with the payload that approval executes), approval calls the existing purchasing engines (`pur.pr`, `pur.sourcing`, `pur.followup`) - never release, posting or payment | `schema`, `procurement` |
+| `auto` | Automation: agents that prepare a department's daily work for one-click approval. `core` = the shared engine (`auto_run`, `auto_task` with the payload that approval executes; run / today / decide / history; a task is only decided by its own agent, ZA 004). Each agent module defines AGENT, STEPS, `Run.scan()` and `execute()`: `procurement` (ZAUTO_PUR, calls `pur.pr`, `pur.sourcing`, `pur.followup`), `sales` (ZAUTO_SD, calls `sd.delivery`, `sd.billing`, dunning), `warehouse` (ZAUTO_MM, calls `pp.order.post_picking`, `mm.inventory.create`) - never release, credit release, posting of differences or payment | `schema`, `core`, `procurement`, `sales`, `warehouse` |
 | `ai` | "Ask NERP" assistant (read-only tools, Claude API with basic-mode fallback), the daily review and the What-If simulator | `tools`, `agent`, `review`, `whatif` |
 | `notify` | Daily briefing and alerts to Telegram, e-mail, WhatsApp (approved templates) | `engine`, `channels` |
 | `bi` | BI reports and dashboards | `engine`, `catalog`, `dashboards` |
@@ -98,8 +98,10 @@ in `MM_HOSTS`). In both modes a backup thread (`sec.backups.scheduler`) writes o
 * Areas (`S_AREA`): SD, MM, PUR, PP, FI, CO, MD, HR, CA, BC, AU, CU …; `area_allowed(profile, area, "02"|"03")`.
 * The server checks the API area of every request: GET = display (03), POST = change (02).
 * Menu folders map to areas in `sec/config.MENU_AREAS` (the catalog reads the top-level folders of
-  `menu.js`); "Automation" maps to PUR while it only holds the procurement agent - when agents of other
-  modules are added, the catalog must map per sub-folder (or give each agent its own folder area).
+  `menu.js`); a sub-folder listed in `SUBMENU_AREAS` gives its own tcodes its own area - used by
+  "Automation", whose agents belong to different modules (Agent procurement = PUR, Agent sales = SD,
+  Agent warehouse = MM). The API of each agent sits under its module's path (`/api/pur/auto/`,
+  `/api/sd/auto/`, `/api/wm/auto/`).
 * Logon can be switched off (developer / single-user mode) - then everything is allowed.
 * Read-only features that show several modules (AI tools, daily review, notifications) filter by the
   areas the user may display.
