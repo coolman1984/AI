@@ -400,6 +400,8 @@
  "ZAUD_PBC": "PBC List - What the Auditor Requests",
  "ZAUD_QUERY": "Auditor Queries and Answers",
  "ZAUD_TESTS": "Audit Analytics (year-end tests)",
+ "ZAUTO_LOG": "Agent procurement - history",
+ "ZAUTO_PUR": "Agent procurement - today's tasks",
  "ZBACKUP": "Backups and Restore Test",
  "ZBI": "BI (Business Intelligence)",
  "ZBI_DASH": "BI Dashboard - PL Status",

@@ -128,6 +128,35 @@ user with a one-time password in `data/first_login.txt`.
   change) and the critical object (release, payment run, periods, reversals, user admin).
 - `python run.py --dev` starts without logon (developer mode for tests and tools).
 
+## Automation - Agent procurement (menu "Automation": ZAUTO_PUR, ZAUTO_LOG)
+
+One button prepares the daily work of the purchasing department; a person approves or rejects every
+task. The agent **never** releases, posts, pays or sends anything by itself.
+
+- **ZAUTO_PUR - today's tasks.** Choose the plant and press **Run the agent** (F8). The agent checks
+  the whole purchasing chain and shows the tasks grouped by process, each with its reason and details
+  (stock, reorder point, proposed vendor, price, lead time, quotations, late items ...):
+
+  | Process | The agent prepares | Approving runs |
+  |---|---|---|
+  | Requirements | a purchase requisition for every material at or below its reorder point (quantity like MD01) | ME51N |
+  | Vendor selection | a request for quotation to the known vendors (up to 3) when there is no agreed price or the value is from the three-quotations limit | ME41 |
+  | Quotations | the award of the cheapest quotation that can deliver on time (or "waiting", "too few quotations") | ME49 award → purchase order |
+  | Purchase orders | one purchase order per vendor from the released requisitions | ME59N |
+  | Delivery follow-up | a reminder letter per vendor for late order items | ME91F |
+  | Invoices | information: invoices blocked for payment, goods received without an invoice for 14 days | - (MRBR / MIRO by a person) |
+
+  Requisitions and purchase orders waiting for release are shown as information - the approver
+  releases them (ME54N / ME29N). Tick **Approve** on the tasks you agree with and press **Approve
+  selected**, or **Reject selected** with an optional reason. Every task runs on its own: if one is
+  not possible any more (for example the material was ordered by hand meanwhile) it is marked
+  *Not possible* with the reason and the others still run. A new run replaces the tasks that were not
+  decided yet, so only today's picture can be approved.
+- **ZAUTO_LOG - history.** Every run (tasks, done, rejected, not possible, value) and every decision
+  (who, when, what was created).
+- Authorization: the purchasing area (role BUYER / PURCH_MANAGER); the screens are under the menu
+  folder "Automation", the API under `/api/pur/auto/`.
+
 ## Daily Review - ZDAY (first icon on the home page)
 
 What happened on the day in every module - sales, production, inventory, purchasing, quality,

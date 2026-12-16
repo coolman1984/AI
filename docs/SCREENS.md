@@ -2,9 +2,9 @@
 
 # Screens (T-codes)
 
-Type the code in the top field of NERP. 579 screens, by menu area.
+Type the code in the top field of NERP. 581 screens, by menu area.
 
-Areas: [Sales](#sales) · [Logistics Execution](#logistics-execution) · [Procurement](#procurement) · [Production](#production) · [Quality](#quality) · [Maintenance](#maintenance) · [Financial Accounting](#financial-accounting) · [Controlling](#controlling) · [Taxes Egypt](#taxes-egypt) · [External Audit](#external-audit) · [Marketing](#marketing) · [Master Data](#master-data) · [Human Resources](#human-resources) · [Common](#common) · [Administration](#administration) · [Customs & Clearance](#customs-clearance)
+Areas: [Sales](#sales) · [Logistics Execution](#logistics-execution) · [Procurement](#procurement) · [Production](#production) · [Quality](#quality) · [Maintenance](#maintenance) · [Financial Accounting](#financial-accounting) · [Controlling](#controlling) · [Taxes Egypt](#taxes-egypt) · [External Audit](#external-audit) · [Marketing](#marketing) · [Master Data](#master-data) · [Human Resources](#human-resources) · [Common](#common) · [Administration](#administration) · [Automation](#automation) · [Customs & Clearance](#customs-clearance)
 
 ## Sales
 
@@ -2287,6 +2287,15 @@ Areas: [Sales](#sales) · [Logistics Execution](#logistics-execution) · [Procur
 | Code | Screen |
 |---|---|
 | `ZIMPORT` | Data Import for Go-Live |
+
+## Automation
+
+### Agent procurement
+
+| Code | Screen |
+|---|---|
+| `ZAUTO_PUR` | Agent procurement - today's tasks |
+| `ZAUTO_LOG` | Agent procurement - history |
 
 ## Customs & Clearance
 

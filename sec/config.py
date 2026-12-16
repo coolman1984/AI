@@ -13,7 +13,8 @@ MENU_AREAS = {"Sales": "SD", "Marketing": "SD", "Logistics Execution": "MM",
               "Procurement": "PUR", "Production": "PP", "Financial Accounting": "FI",
               "Controlling": "CO", "Master Data": "MD", "Common": "CA",
               "Administration": "BC", "Human Resources": "HR", "Taxes Egypt": "FI",
-              "Quality": "MM", "Maintenance": "PP", "External Audit": "FI", "Customs & Clearance": "CU"}
+              "Quality": "MM", "Maintenance": "PP", "External Audit": "FI", "Customs & Clearance": "CU",
+              "Automation": "PUR"}  # Automation: only the procurement agent so far
 AREAS = {"SD": "Sales and distribution", "MM": "Inventory / logistics execution",
          "PUR": "Procurement", "PP": "Production", "FI": "Financial accounting",
          "CO": "Controlling", "MD": "Master data", "CA": "Cross-application tools",

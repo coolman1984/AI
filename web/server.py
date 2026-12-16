@@ -658,5 +658,6 @@ from web import hr3_api  # noqa: E402,F401
 from web import fx_api  # noqa: E402,F401
 from web import tile_api  # noqa: E402,F401
 from web import customs_api  # noqa: E402,F401
+from web import auto_api  # noqa: E402,F401
 from web import notify_api  # noqa: E402,F401
 from web import audit_api  # noqa: E402,F401

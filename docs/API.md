@@ -2,7 +2,7 @@
 
 # JSON API
 
-577 routes. Area = authorization area checked by the server (`sec/config.py` API_AREAS); GET needs display (03), POST needs change (02).
+581 routes. Area = authorization area checked by the server (`sec/config.py` API_AREAS); GET needs display (03), POST needs change (02).
 
 | Method | Path | Area | File · function | Purpose |
 |---|---|---|---|---|
@@ -401,6 +401,10 @@
 | POST | `/api/pricechange` | - | `server.py` · `api_mr21` |  |
 | GET | `/api/pricehistory` | - | `server.py` · `api_price_hist` |  |
 | GET | `/api/pur/assign` | PUR | `pur_api.py` · `pur_assign` |  |
+| POST | `/api/pur/auto/decide` | PUR | `auto_api.py` · `auto_decide` |  |
+| GET | `/api/pur/auto/log` | PUR | `auto_api.py` · `auto_log` |  |
+| POST | `/api/pur/auto/run` | PUR | `auto_api.py` · `auto_run` |  |
+| GET | `/api/pur/auto/today` | PUR | `auto_api.py` · `auto_today` |  |
 | POST | `/api/pur/award` | PUR | `pur_api.py` · `pur_award` |  |
 | GET | `/api/pur/close_mgmt` | PUR | `pur2_api.py` · `pur_close_mgmt` |  |
 | GET | `/api/pur/cockpit` | PUR | `pur_api.py` · `pur_cockpit` |  |
