@@ -11,7 +11,7 @@ something new (newest entries at the top of each section).
 * **Delivery:** every change goes to a pull request that is **merged automatically** (no asking).
   After the merge a zip of the whole program is delivered:
   `git archive --format=zip --prefix=NERP/ HEAD` → `NERP_vNN.zip` (version +1 each time; last
-  delivered: **NERP_v69**).
+  delivered: **NERP_v70**).
 * **Documentation in every pull request** (see section 5 and `CLAUDE.md`), so no knowledge is lost.
 * **GitHub Actions budget is used up:** run `check_all` and the browser sweep locally and say so in
   the pull request.
@@ -23,6 +23,7 @@ something new (newest entries at the top of each section).
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12 | Agents for the other modules (owner: "build agents for the rest of the modules"): production, quality, maintenance, finance, controlling, HR, taxes, customs, master data - one menu sub-folder and area each. Approval only runs steps that are routine and reversible or already decided by someone (convert planned orders, TECO, quality notification, maintenance orders, recurring entries, overhead / settlement, leave approval). Release of orders, usage decisions, payments, parked postings, tax filing, customs steps and master data changes stay information with a link to the screen. Taxes, customs and master data agents are information only. The month-end checklists (`fi.closing`, `co.closing`, `hr.extras.status`) are reused for the last month | One pattern for every department; nothing that needs a judgement or a second person is automated |
 | 2026-12 | Agent sales (ZAUTO_SD) and Agent warehouse (ZAUTO_MM) on a shared engine `auto/core.py` (owner: "start building Agent sales & MM"). Sales: delivery, goods issue, invoice and dunning on approval; credit release (VKM1), delivery / billing blocks, incomplete orders and e-invoice sending stay information. Warehouse: component issue (261) and count documents on approval; receipts, inspection lots, count differences (MI07) and stock health are information. Cycle counting proposes at most 5 materials per storage location and day (`COUNT_PER_DAY`) because a count freezes its materials. Menu: one sub-folder per agent, the catalog maps sub-folders through `SUBMENU_AREAS` so each agent keeps its module's area | Same four-eyes rule in every department; clerks only see their own agent |
 | 2026-12 | Automation module, first agent = Agent procurement (owner: "a module Automation with agents per module, starting with procurement, one click for the daily tasks"). Package `auto`, screens ZAUTO_PUR / ZAUTO_LOG, API under `/api/pur/auto/` (purchasing area). Rule: the agent only PREPARES tasks (`auto_task`, kind ACTION / INFO, payload JSON); a person approves, approval calls the same engines as the screens (create_pr, create_rfq, award, convert_to_po, followup.send). Never release (ME54N / ME29N), post, pay or MRBR - those stay information. Rule-based, no AI model needed. Each approved task in its own transaction (one failing task does not stop the others); a new run sets the still-open tasks to CLOSED | Saves the routine work of the department while keeping four-eyes control and a full trail |
 | 2026-11 | Arabic / English (owner: "Arabic version keeping the English"): English stays the source language of every screen; `web/static/i18n.js` translates at display time - `App.h()` runs every text child and title / placeholder through `I18N.t()`, `register()` swaps the screen title by tcode; dictionary `web/static/i18n_ar.js` is GENERATED from `tools/i18n/ar_*.txt` (`English => Arabic`, `ar_tcodes_*` = `CODE => title`; English tcode titles are mapped automatically). Missing translation = English shown. Choice per browser (`localStorage nerp_lang`), page `dir=rtl`. Server messages, printed forms, the desktop client and the mobile page stay English for now | One code base, no second copy of 579 screens; translations grow file by file without touching screens |
@@ -59,6 +60,13 @@ something new (newest entries at the top of each section).
 
 ## 3. Traps in the code (read before you touch these)
 
+* **Agent taxes:** the tax calendar marks every month since January as overdue when NERP started later
+  (returns filed outside NERP) - the agent only lists overdue returns of the last 120 days.
+* **Agent HR:** rejecting a leave task in the agent does NOT reject the leave request (it stays open for
+  the manager in ZLEAVE, who must give a reason) - only approval is automated.
+* **Translations of agent texts:** some English words already had a translation elsewhere ("Temporary
+  admission" = السماح المؤقت, "Quality notifications" = إشعارات الجودة); a second line with another
+  Arabic text silently changes the older screens - check for duplicate keys before adding.
 * **Automation agents (`auto/core.py`):** `decide()` refuses a task that belongs to another agent (ZA 004) -
   otherwise a sales clerk could run a purchasing task through `/api/sd/auto/decide` and skip the PUR
   authorization. Cycle counting must stay limited per day: proposing every material at once would freeze

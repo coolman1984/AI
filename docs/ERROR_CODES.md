@@ -891,9 +891,9 @@ Message class + number as shown in the status bar (e.g. `AU 906`). 924 codes. `�
 | ZA | 002 | Select at least one task | `auto/core.py` |
 | ZA | 003 | Task … does not exist | `auto/core.py` |
 | ZA | 004 | Task … belongs to another agent | `auto/core.py` |
-| ZA | 010 | Not needed any more - the material is covered | `auto/procurement.py` |
+| ZA | 010 | Not needed any more / Not needed any more - the material is covered | `auto/controlling.py`, `auto/maintenance.py`, `auto/procurement.py`, `auto/quality.py` |
 | ZA | 011 | No purchase order created - the requisitions changed | `auto/procurement.py` |
-| ZA | 012 | Unknown task | `auto/procurement.py`, `auto/sales.py`, `auto/warehouse.py` |
+| ZA | 012 | Unknown task | `auto/controlling.py`, `auto/customs.py`, `auto/finance.py`, `auto/hr.py`, `auto/maintenance.py`, `auto/masterdata.py`, `auto/procurement.py`, `auto/production.py`, `auto/quality.py`, `auto/sales.py`, `auto/taxes.py`, `auto/warehouse.py` |
 | ZA | 020 | No dunning letters due any more | `auto/sales.py` |
 | ZI | 001 | Import object … does not exist | `mm/dataimport.py` |
 | ZI | 002 | The file is empty / Choose the Excel file | `mm/dataimport.py`, `web/p6_api.py` |

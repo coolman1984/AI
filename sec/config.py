@@ -16,7 +16,10 @@ MENU_AREAS = {"Sales": "SD", "Marketing": "SD", "Logistics Execution": "MM",
               "Quality": "MM", "Maintenance": "PP", "External Audit": "FI", "Customs & Clearance": "CU",
               "Automation": "CA"}
 # sub-folders with their own area (the Automation menu holds one agent per module)
-SUBMENU_AREAS = {"Agent procurement": "PUR", "Agent sales": "SD", "Agent warehouse": "MM"}
+SUBMENU_AREAS = {"Agent procurement": "PUR", "Agent sales": "SD", "Agent warehouse": "MM",
+                 "Agent production": "PP", "Agent quality": "MM", "Agent maintenance": "PP",
+                 "Agent finance": "FI", "Agent controlling": "CO", "Agent HR": "HR", "Agent taxes": "FI",
+                 "Agent customs": "CU", "Agent master data": "MD"}
 AREAS = {"SD": "Sales and distribution", "MM": "Inventory / logistics execution",
          "PUR": "Procurement", "PP": "Production", "FI": "Financial accounting",
          "CO": "Controlling", "MD": "Master data", "CA": "Cross-application tools",

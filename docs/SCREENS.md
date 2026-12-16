@@ -2,7 +2,7 @@
 
 # Screens (T-codes)
 
-Type the code in the top field of NERP. 585 screens, by menu area.
+Type the code in the top field of NERP. 603 screens, by menu area.
 
 Areas: [Sales](#sales) · [Logistics Execution](#logistics-execution) · [Procurement](#procurement) · [Production](#production) · [Quality](#quality) · [Maintenance](#maintenance) · [Financial Accounting](#financial-accounting) · [Controlling](#controlling) · [Taxes Egypt](#taxes-egypt) · [External Audit](#external-audit) · [Marketing](#marketing) · [Master Data](#master-data) · [Human Resources](#human-resources) · [Common](#common) · [Administration](#administration) · [Automation](#automation) · [Customs & Clearance](#customs-clearance)
 
@@ -2310,6 +2310,69 @@ Areas: [Sales](#sales) · [Logistics Execution](#logistics-execution) · [Procur
 |---|---|
 | `ZAUTO_MM` | Agent warehouse - today's tasks |
 | `ZAUTO_MM_LOG` | Agent warehouse - history |
+
+### Agent production
+
+| Code | Screen |
+|---|---|
+| `ZAUTO_PP` | Agent production - today's tasks |
+| `ZAUTO_PP_LOG` | Agent production - history |
+
+### Agent quality
+
+| Code | Screen |
+|---|---|
+| `ZAUTO_QM` | Agent quality - today's tasks |
+| `ZAUTO_QM_LOG` | Agent quality - history |
+
+### Agent maintenance
+
+| Code | Screen |
+|---|---|
+| `ZAUTO_PM` | Agent maintenance - today's tasks |
+| `ZAUTO_PM_LOG` | Agent maintenance - history |
+
+### Agent finance
+
+| Code | Screen |
+|---|---|
+| `ZAUTO_FI` | Agent finance - today's tasks |
+| `ZAUTO_FI_LOG` | Agent finance - history |
+
+### Agent controlling
+
+| Code | Screen |
+|---|---|
+| `ZAUTO_CO` | Agent controlling - today's tasks |
+| `ZAUTO_CO_LOG` | Agent controlling - history |
+
+### Agent HR
+
+| Code | Screen |
+|---|---|
+| `ZAUTO_HR` | Agent HR - today's tasks |
+| `ZAUTO_HR_LOG` | Agent HR - history |
+
+### Agent taxes
+
+| Code | Screen |
+|---|---|
+| `ZAUTO_TAX` | Agent taxes - today's tasks |
+| `ZAUTO_TAX_LOG` | Agent taxes - history |
+
+### Agent customs
+
+| Code | Screen |
+|---|---|
+| `ZAUTO_CU` | Agent customs - today's tasks |
+| `ZAUTO_CU_LOG` | Agent customs - history |
+
+### Agent master data
+
+| Code | Screen |
+|---|---|
+| `ZAUTO_MD` | Agent master data - today's tasks |
+| `ZAUTO_MD_LOG` | Agent master data - history |
 
 ## Customs & Clearance
 

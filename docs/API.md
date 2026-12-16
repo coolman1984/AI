@@ -2,7 +2,7 @@
 
 # JSON API
 
-589 routes. Area = authorization area checked by the server (`sec/config.py` API_AREAS); GET needs display (03), POST needs change (02).
+625 routes. Area = authorization area checked by the server (`sec/config.py` API_AREAS); GET needs display (03), POST needs change (02).
 
 | Method | Path | Area | File · function | Purpose |
 |---|---|---|---|---|
@@ -42,6 +42,10 @@
 | POST | `/api/co/accrual/rule` | CO | `co2_api.py` · `co_accrual_rule` |  |
 | GET | `/api/co/accruals` | CO | `co2_api.py` · `co_accruals` |  |
 | POST | `/api/co/activitytype` | CO | `co_api.py` · `co_kl01` |  |
+| POST | `/api/co/auto/decide` | CO | `auto_api.py` · `auto_co_decide` |  |
+| GET | `/api/co/auto/log` | CO | `auto_api.py` · `auto_co_log` |  |
+| POST | `/api/co/auto/run` | CO | `auto_api.py` · `auto_co_run` |  |
+| GET | `/api/co/auto/today` | CO | `auto_api.py` · `auto_co_today` |  |
 | GET | `/api/co/billing` | CO | `co_api.py` · `co_billing` |  |
 | GET | `/api/co/bom/<matnr>` | CO | `co_api.py` · `co_bom` |  |
 | GET | `/api/co/budget` | CO | `co2_api.py` · `co_budget` |  |
@@ -107,6 +111,10 @@
 | POST | `/api/co/vf01` | CO | `co_api.py` · `co_vf01` |  |
 | POST | `/api/costcenter` | - | `server.py` · `api_kostl` |  |
 | GET | `/api/customs` | - | `customs_api.py` · `customs_cockpit` |  |
+| POST | `/api/customs/auto/decide` | CU | `auto_api.py` · `auto_cu_decide` |  |
+| GET | `/api/customs/auto/log` | CU | `auto_api.py` · `auto_cu_log` |  |
+| POST | `/api/customs/auto/run` | CU | `auto_api.py` · `auto_cu_run` |  |
+| GET | `/api/customs/auto/today` | CU | `auto_api.py` · `auto_cu_today` |  |
 | GET | `/api/customs/decl` | CU | `customs_api.py` · `customs_detail` |  |
 | POST | `/api/customs/decl/<act>` | CU | `customs_api.py` · `customs_decl` |  |
 | GET | `/api/customs/report` | CU | `customs_api.py` · `customs_report` |  |
@@ -129,6 +137,10 @@
 | GET | `/api/fi/ar01` | FI | `fi_api.py` · `fi_ar01` |  |
 | POST | `/api/fi/as01` | FI | `fi_api.py` · `fi_as01` |  |
 | GET | `/api/fi/assethistory` | FI | `fi_api.py` · `fi_hist` |  |
+| POST | `/api/fi/auto/decide` | FI | `auto_api.py` · `auto_fi_decide` |  |
+| GET | `/api/fi/auto/log` | FI | `auto_api.py` · `auto_fi_log` |  |
+| POST | `/api/fi/auto/run` | FI | `auto_api.py` · `auto_fi_run` |  |
+| GET | `/api/fi/auto/today` | FI | `auto_api.py` · `auto_fi_today` |  |
 | GET | `/api/fi/aw01n` | FI | `fi_api.py` · `fi_aw01n` |  |
 | GET | `/api/fi/cash` | FI | `fi_api.py` · `fi_cash` |  |
 | GET | `/api/fi/cashbook` | FI | `fi2_api.py` · `fi_cashbook` |  |
@@ -219,6 +231,10 @@
 | GET | `/api/hr/analytics` | HR | `hr3_api.py` · `hr_analytics` |  |
 | GET | `/api/hr/appraisal` | HR | `hr3_api.py` · `appraisal_list` |  |
 | POST | `/api/hr/appraisal` | HR | `hr3_api.py` · `appraisal_save` |  |
+| POST | `/api/hr/auto/decide` | HR | `auto_api.py` · `auto_hr_decide` |  |
+| GET | `/api/hr/auto/log` | HR | `auto_api.py` · `auto_hr_log` |  |
+| POST | `/api/hr/auto/run` | HR | `auto_api.py` · `auto_hr_run` |  |
+| GET | `/api/hr/auto/today` | HR | `auto_api.py` · `auto_hr_today` |  |
 | GET | `/api/hr/close_mgmt` | HR | `hr2_api.py` · `hr_close_mgmt` |  |
 | GET | `/api/hr/cockpit` | HR | `hr_api.py` · `hr_cockpit` |  |
 | GET | `/api/hr/config` | HR | `hr_api.py` · `hr_config` |  |
@@ -269,6 +285,10 @@
 | POST | `/api/material/<matnr>/extend` | - | `server.py` · `api_material_extend` |  |
 | GET | `/api/materials` | - | `server.py` · `api_materials` |  |
 | GET | `/api/mb5b` | - | `p6_api.py` · `mb5b` |  |
+| POST | `/api/md/auto/decide` | MD | `auto_api.py` · `auto_md_decide` |  |
+| GET | `/api/md/auto/log` | MD | `auto_api.py` · `auto_md_log` |  |
+| POST | `/api/md/auto/run` | MD | `auto_api.py` · `auto_md_run` |  |
+| GET | `/api/md/auto/today` | MD | `auto_api.py` · `auto_md_today` |  |
 | GET | `/api/md/changes` | MD | `md_api.py` · `md_changes` |  |
 | GET | `/api/md/check` | MD | `md_api.py` · `md_check` | Preview of the status checks for a material (used by the screens). |
 | GET | `/api/md/cin` | MD | `md_api.py` · `md_cin` |  |
@@ -333,6 +353,10 @@
 | POST | `/api/plant` | - | `server.py` · `api_plant` |  |
 | POST | `/api/pm/<act>` | PP | `qm_api.py` · `pm_act` |  |
 | POST | `/api/pm/<act>` | PP | `qm_api.py` · `pm_plan_act` |  |
+| POST | `/api/pm/auto/decide` | PP | `auto_api.py` · `auto_pm_decide` |  |
+| GET | `/api/pm/auto/log` | PP | `auto_api.py` · `auto_pm_log` |  |
+| POST | `/api/pm/auto/run` | PP | `auto_api.py` · `auto_pm_run` |  |
+| GET | `/api/pm/auto/today` | PP | `auto_api.py` · `auto_pm_today` |  |
 | GET | `/api/pm/cockpit` | PP | `qm_api.py` · `pm_cockpit` |  |
 | GET | `/api/pm/equi` | PP | `qm_api.py` · `pm_equi` |  |
 | POST | `/api/pm/equi` | PP | `qm_api.py` · `pm_equi_save` |  |
@@ -343,6 +367,10 @@
 | GET | `/api/po/<ebeln>` | - | `server.py` · `api_po` |  |
 | GET | `/api/pos` | - | `server.py` · `api_pos` |  |
 | GET | `/api/pp/atp` | PP | `pp_api.py` · `pp_atp` |  |
+| POST | `/api/pp/auto/decide` | PP | `auto_api.py` · `auto_pp_decide` |  |
+| GET | `/api/pp/auto/log` | PP | `auto_api.py` · `auto_pp_log` |  |
+| POST | `/api/pp/auto/run` | PP | `auto_api.py` · `auto_pp_run` |  |
+| GET | `/api/pp/auto/today` | PP | `auto_api.py` · `auto_pp_today` |  |
 | GET | `/api/pp/board` | PP | `board_api.py` · `pp_board` |  |
 | POST | `/api/pp/bom` | PP | `pp_api.py` · `pp_bom_save` |  |
 | GET | `/api/pp/bom/<m>` | PP | `pp_api.py` · `pp_bom` |  |
@@ -453,6 +481,10 @@
 | POST | `/api/qa/lms/<step>` | CA | `qa_api.py` · `api_lms_step` |  |
 | POST | `/api/qa/run` | CA | `qa_api.py` · `api_run` |  |
 | POST | `/api/qm/<act>` | MM | `qm_api.py` · `qm_act` |  |
+| POST | `/api/qm/auto/decide` | MM | `auto_api.py` · `auto_qm_decide` |  |
+| GET | `/api/qm/auto/log` | MM | `auto_api.py` · `auto_qm_log` |  |
+| POST | `/api/qm/auto/run` | MM | `auto_api.py` · `auto_qm_run` |  |
+| GET | `/api/qm/auto/today` | MM | `auto_api.py` · `auto_qm_today` |  |
 | GET | `/api/qm/cockpit` | MM | `qm_api.py` · `qm_cockpit` |  |
 | GET | `/api/qm/lot` | MM | `qm_api.py` · `qm_lot` |  |
 | GET | `/api/qm/lots` | MM | `qm_api.py` · `qm_lots` |  |
@@ -547,6 +579,10 @@
 | GET | `/api/stock/warehouse` | - | `server.py` · `api_mb52` |  |
 | GET | `/api/tax/audit` | FI | `tax_api.py` · `tax_audit` |  |
 | GET | `/api/tax/auditfile` | FI | `tax_api.py` · `tax_auditfile` |  |
+| POST | `/api/tax/auto/decide` | FI | `auto_api.py` · `auto_tax_decide` |  |
+| GET | `/api/tax/auto/log` | FI | `auto_api.py` · `auto_tax_log` |  |
+| POST | `/api/tax/auto/run` | FI | `auto_api.py` · `auto_tax_run` |  |
+| GET | `/api/tax/auto/today` | FI | `auto_api.py` · `auto_tax_today` |  |
 | GET | `/api/tax/cal` | FI | `tax_api.py` · `tax_cal` |  |
 | GET | `/api/tax/cit` | FI | `tax_api.py` · `tax_cit` |  |
 | GET | `/api/tax/close` | FI | `tax_api.py` · `tax_close` |  |
