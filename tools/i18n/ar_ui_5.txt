@@ -102,3 +102,4 @@ no quotation yet => لسه ما بعتش عرض
 Head of department => رئيس القسم
 Purchasing manager => مدير المشتريات
 Finance director => المدير المالي
+Run the selected tasks now? Requisitions, requests for quotation, purchase orders and reminder letters are created in your name. => تنفّذ المهام المحددة دلوقتي؟ طلبات الشراء وطلبات عروض الأسعار وأوامر الشراء وخطابات التذكير هتتعمل باسمك.

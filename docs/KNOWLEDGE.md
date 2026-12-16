@@ -11,7 +11,7 @@ something new (newest entries at the top of each section).
 * **Delivery:** every change goes to a pull request that is **merged automatically** (no asking).
   After the merge a zip of the whole program is delivered:
   `git archive --format=zip --prefix=NERP/ HEAD` → `NERP_vNN.zip` (version +1 each time; last
-  delivered: **NERP_v67**).
+  delivered: **NERP_v68**).
 * **Documentation in every pull request** (see section 5 and `CLAUDE.md`), so no knowledge is lost.
 * **GitHub Actions budget is used up:** run `check_all` and the browser sweep locally and say so in
   the pull request.
@@ -57,6 +57,10 @@ something new (newest entries at the top of each section).
 | 2026-11 | Notifications scheduler runs as a thread started in `run.py` | No extra service to install |
 
 ## 3. Traps in the code (read before you touch these)
+
+* **Agent procurement screen:** a text built with a number inside (`Run ${n} task(s) ...`) is never translated -
+  `I18N.t()` looks up the whole string. Keep the sentence fixed and show the number in the title (found while
+  recording the Agent procurement video: the approval question was English in the Arabic screen).
 
 * **Agent procurement (`auto/procurement.py`):** texts stored on a task (`what`, `why`, fact labels) must be
   FIXED English strings - the screen translates them; put numbers and codes only in the fact values.

@@ -54,8 +54,8 @@ register("ZAUTO_PUR", { title: "Agent procurement - today's tasks", async render
     if (!picks.size) return msg("E", "Select the tasks first (tick 'Approve')");
     let reason = "";
     if (approve) {
-      if (!await confirmBox("Approve tasks", `Run ${picks.size} selected task(s) now? Requisitions, requests for quotation, `
-        + "purchase orders and reminder letters are created in your name.", "Approve")) return;
+      if (!await confirmBox(`${I18N.t("Approve tasks")}: ${picks.size}`, "Run the selected tasks now? Requisitions, requests for "
+        + "quotation, purchase orders and reminder letters are created in your name.", "Approve")) return;
     } else {
       const r = await ask("Reject tasks", [{ name: "reason", label: "Reason (optional)" }]); if (!r) return; reason = r.reason;
     }
