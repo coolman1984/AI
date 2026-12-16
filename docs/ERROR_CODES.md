@@ -2,7 +2,7 @@
 
 # Business messages (error codes)
 
-Message class + number as shown in the status bar (e.g. `AU 906`). 922 codes. `…` = a value filled in at run time.
+Message class + number as shown in the status bar (e.g. `AU 906`). 924 codes. `…` = a value filled in at run time.
 
 | Class | No. | Message | Where |
 |---|---|---|---|
@@ -887,12 +887,14 @@ Message class + number as shown in the status bar (e.g. `AU 906`). 922 codes. `�
 | VP | 003 | Partner … does not exist | `md/partner.py` |
 | VP | 004 | Customer … (account group …) cannot be partner … | `md/partner.py` |
 | WI | 901 | Invalid scenario parameters | `web/whatif_api.py` |
-| ZA | 001 | Plant … does not exist | `auto/procurement.py` |
-| ZA | 002 | Select at least one task | `auto/procurement.py` |
-| ZA | 003 | Task … does not exist | `auto/procurement.py` |
+| ZA | 001 | Plant … does not exist | `auto/core.py` |
+| ZA | 002 | Select at least one task | `auto/core.py` |
+| ZA | 003 | Task … does not exist | `auto/core.py` |
+| ZA | 004 | Task … belongs to another agent | `auto/core.py` |
 | ZA | 010 | Not needed any more - the material is covered | `auto/procurement.py` |
 | ZA | 011 | No purchase order created - the requisitions changed | `auto/procurement.py` |
-| ZA | 012 | Unknown task | `auto/procurement.py` |
+| ZA | 012 | Unknown task | `auto/procurement.py`, `auto/sales.py`, `auto/warehouse.py` |
+| ZA | 020 | No dunning letters due any more | `auto/sales.py` |
 | ZI | 001 | Import object … does not exist | `mm/dataimport.py` |
 | ZI | 002 | The file is empty / Choose the Excel file | `mm/dataimport.py`, `web/p6_api.py` |
 | ZI | 003 | At most 5000 lines per file / At most 20000 lines per workbook | `mm/dataimport.py` |

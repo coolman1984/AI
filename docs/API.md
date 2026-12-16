@@ -2,7 +2,7 @@
 
 # JSON API
 
-581 routes. Area = authorization area checked by the server (`sec/config.py` API_AREAS); GET needs display (03), POST needs change (02).
+589 routes. Area = authorization area checked by the server (`sec/config.py` API_AREAS); GET needs display (03), POST needs change (02).
 
 | Method | Path | Area | File · function | Purpose |
 |---|---|---|---|---|
@@ -466,6 +466,10 @@
 | POST | `/api/sd/<what>` | SD | `sd_api.py` · `sd_listing_save` |  |
 | GET | `/api/sd/activity` | SD | `sd_api.py` · `sd_activity` |  |
 | POST | `/api/sd/activity` | SD | `sd_api.py` · `sd_activity_save` |  |
+| POST | `/api/sd/auto/decide` | SD | `auto_api.py` · `auto_sd_decide` |  |
+| GET | `/api/sd/auto/log` | SD | `auto_api.py` · `auto_sd_log` |  |
+| POST | `/api/sd/auto/run` | SD | `auto_api.py` · `auto_sd_run` |  |
+| GET | `/api/sd/auto/today` | SD | `auto_api.py` · `auto_sd_today` |  |
 | GET | `/api/sd/billdue` | SD | `sd_api.py` · `sd_billdue` |  |
 | POST | `/api/sd/billing` | SD | `sd_api.py` · `sd_billing_create` |  |
 | GET | `/api/sd/billing/<v>` | SD | `sd_api.py` · `sd_billing` |  |
@@ -583,6 +587,10 @@
 | GET | `/api/wm/abc` | MM | `sdmm_api.py` · `wm_abc` |  |
 | POST | `/api/wm/abc/save` | MM | `sdmm_api.py` · `wm_abc_save` |  |
 | GET | `/api/wm/aging` | MM | `sdmm_api.py` · `wm_aging` |  |
+| POST | `/api/wm/auto/decide` | MM | `auto_api.py` · `auto_mm_decide` |  |
+| GET | `/api/wm/auto/log` | MM | `auto_api.py` · `auto_mm_log` |  |
+| POST | `/api/wm/auto/run` | MM | `auto_api.py` · `auto_mm_run` |  |
+| GET | `/api/wm/auto/today` | MM | `auto_api.py` · `auto_mm_today` |  |
 | GET | `/api/wm/board` | MM | `board_api.py` · `wm_board` |  |
 | GET | `/api/wm/close_mgmt` | MM | `sdmm_api.py` · `wm_close_mgmt` |  |
 | GET | `/api/wm/config` | MM | `sdmm_api.py` · `wm_config` |  |

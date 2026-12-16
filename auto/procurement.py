@@ -19,39 +19,26 @@ Approving a task runs the same engine function as the screen behind it (ME51N, M
 ME59N, ME91F); the result or the error is kept on the task. A new run closes the open tasks of
 the previous run, so only today's picture can be approved.
 """
-import datetime
-import json
+import sys
 
-from mm import util as clock
-from mm.db import transaction
-from mm.util import MMError, now_ts, parse_int, value_of
+from mm.util import MMError, value_of
 from pur import followup
 from pur.config import PO_RELEASE, PR_RELEASE, QUOTATION_LIMIT, QUOTATION_MIN
 from pur.mrp import _available
 from pur.pr import assign_sources, convert_to_po, create_pr
 from pur.sourcing import award, create_rfq, determine_source, net_price, price_comparison
 
+from . import core
+
 AGENT = "PUR"
 STEPS = (("REQ", "Requirements"), ("SRC", "Vendor selection"), ("RFQ", "Quotations"),
          ("PO", "Purchase orders"), ("DLV", "Delivery follow-up"), ("INV", "Invoices"))
-STATUS = {"OPEN": "Waiting for you", "DONE": "Done", "REJECTED": "Rejected", "FAILED": "Not possible",
-          "CLOSED": "Replaced by a newer run"}
 RFQ_DAYS = 3            # deadline for quotations
 NO_INVOICE_DAYS = 14    # goods received this long ago without an invoice -> ask the vendor
 RFQ_VENDORS = 3         # vendors asked for a quotation
 
 
-def _q(m, meins=""):
-    v = ("%.3f" % (m / 1000.0)).rstrip("0").rstrip(".")
-    return (v + " " + (meins or "")).strip()
-
-
-def _a(c):
-    return "{:,.2f}".format(c / 100.0)
-
-
-def _day(d, n):
-    return (datetime.date.fromisoformat(d) + datetime.timedelta(days=n)).isoformat()
+_q, _a, _day = core.q, core.a, core.day
 
 
 def _vname(conn, lifnr):
@@ -88,15 +75,15 @@ def _est_price(conn, matnr, werks):
     return (r["stprs"] if r["vprsv"] == "S" else r["verpr"]) or 0, r["peinh"] or 1
 
 
-class _Run:
-    def __init__(self, conn, werks, day):
-        self.conn, self.werks, self.day, self.tasks = conn, werks, day, []
-
-    def add(self, step, kind, what, obj="", obj_text="", value=0, why="", facts=(), payload=None,
-            tcode="", tid=""):
-        self.tasks.append(dict(step=step, kind=kind, what=what, obj=obj, obj_text=obj_text, value=value,
-                               why=why, facts=[list(f) for f in facts], payload=payload, tcode=tcode,
-                               tid=tid))
+class Run(core.Run):
+    def scan(self):
+        self.requirements()
+        self.pr_release()
+        self.orders()
+        self.po_release()
+        self.quotations()
+        self.deliveries()
+        self.invoices()
 
     # ------------------------------------------------------------ REQ / SRC from the stock
     def requirements(self):
@@ -297,54 +284,22 @@ class _Run:
 
 
 def run(conn, user, werks="1000"):
-    """The button: closes the open tasks of the last run and prepares today's tasks."""
-    werks = (werks or "1000").strip().upper()
-    if not conn.execute("SELECT 1 FROM plant WHERE werks=?", (werks,)).fetchone():
-        raise MMError("Plant %s does not exist" % werks, "ZA", "001")
-    day = clock.today().isoformat()
-    r = _Run(conn, werks, day)
-    r.requirements()
-    r.pr_release()
-    r.orders()
-    r.po_release()
-    r.quotations()
-    r.deliveries()
-    r.invoices()
-    order = {s: n for n, (s, _) in enumerate(STEPS)}
-    r.tasks.sort(key=lambda t: (order[t["step"]], t["kind"] != "ACTION"))
-    with transaction(conn):
-        conn.execute("UPDATE auto_task SET status='CLOSED' WHERE agent=? AND status='OPEN'", (AGENT,))
-        acts = sum(t["kind"] == "ACTION" for t in r.tasks)
-        cur = conn.execute("INSERT INTO auto_run (agent,werks,day,actions,infos,usnam,ts) VALUES (?,?,?,?,?,?,?)",
-                           (AGENT, werks, day, acts, len(r.tasks) - acts, user, now_ts()))
-        rid = cur.lastrowid
-        for t in r.tasks:
-            conn.execute("INSERT INTO auto_task (run_id,agent,step,kind,what,obj,obj_text,value,why,facts,payload,"
-                         "tcode,tid,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                         (rid, AGENT, t["step"], t["kind"], t["what"], t["obj"], t["obj_text"], t["value"], t["why"],
-                          json.dumps(t["facts"], ensure_ascii=False),
-                          json.dumps(t["payload"]) if t["payload"] else None, t["tcode"], t["tid"],
-                          "OPEN" if t["kind"] == "ACTION" else "DONE"))
-    return today(conn)
-
-
-def _task(row):
-    d = dict(row)
-    d["facts"] = json.loads(d["facts"] or "[]")
-    d.pop("payload", None)
-    return d
+    return core.run(conn, sys.modules[__name__], user, werks)
 
 
 def today(conn):
-    """the latest run and its tasks, grouped by step"""
-    run_ = conn.execute("SELECT * FROM auto_run WHERE agent=? ORDER BY id DESC LIMIT 1", (AGENT,)).fetchone()
-    if not run_:
-        return {"run": None, "tasks": [], "steps": [list(s) for s in STEPS], "status": STATUS}
-    tasks = [_task(t) for t in conn.execute("SELECT * FROM auto_task WHERE run_id=? ORDER BY id", (run_["id"],))]
-    return {"run": dict(run_), "tasks": tasks, "steps": [list(s) for s in STEPS], "status": STATUS}
+    return core.today(conn, sys.modules[__name__])
 
 
-def _execute(conn, p, user):
+def decide(conn, ids, user, approve=True, reason=""):
+    return core.decide(conn, sys.modules[__name__], ids, user, approve, reason)
+
+
+def history(conn, limit=30):
+    return core.history(conn, sys.modules[__name__], limit)
+
+
+def execute(conn, p, user):
     do = p.get("do")
     if do == "pr":
         m = conn.execute("SELECT minbe FROM material_plant WHERE matnr=? AND werks=?", (p["matnr"], p["werks"])).fetchone()
@@ -370,58 +325,3 @@ def _execute(conn, p, user):
     if do == "remind":
         return followup.send(conn, p["items"], user)["message"]
     raise MMError("Unknown task", "ZA", "012")
-
-
-def decide(conn, ids, user, approve=True, reason=""):
-    """Approve (run) or reject the selected open tasks; each task on its own - one failing task does not stop
-    the others. Returns the result per task."""
-    if not isinstance(ids, (list, tuple)) or not ids:
-        raise MMError("Select at least one task", "ZA", "002")
-    ids = [parse_int(i, "task") for i in ids]
-    out = []
-    for tid in ids:
-        t = conn.execute("SELECT * FROM auto_task WHERE id=?", (tid,)).fetchone()
-        if not t:
-            raise MMError("Task %s does not exist" % tid, "ZA", "003")
-        if t["kind"] != "ACTION" or t["status"] != "OPEN":
-            out.append({"id": tid, "status": t["status"], "result": "Task is not open"})
-            continue
-        if not approve:
-            status, result = "REJECTED", (reason or "").strip()[:200] or "Rejected"
-        else:
-            try:
-                with transaction(conn):
-                    result = _execute(conn, json.loads(t["payload"]), user)
-                status = "DONE"
-            except MMError as e:
-                status, result = "FAILED", str(e)
-        with transaction(conn):
-            conn.execute("UPDATE auto_task SET status=?, result=?, decided_by=?, decided_ts=? WHERE id=? AND "
-                         "status='OPEN'", (status, result, user, now_ts(), tid))
-        out.append({"id": tid, "status": status, "result": result})
-    done = sum(o["status"] == "DONE" for o in out)
-    failed = sum(o["status"] == "FAILED" for o in out)
-    msg = ("%d task(s) done" % done if approve else "%d task(s) rejected" % sum(o["status"] == "REJECTED" for o in out))
-    if failed:
-        msg += ", %d not possible" % failed
-    return {"results": out, "message": msg}
-
-
-def history(conn, limit=30):
-    """ZAUTO_LOG: the runs and what happened with their tasks"""
-    limit = parse_int(limit, "number of runs", 1, 365, default=30)
-    out = []
-    for r in conn.execute("SELECT * FROM auto_run WHERE agent=? ORDER BY id DESC LIMIT ?", (AGENT, limit)).fetchall():
-        d = dict(r)
-        for s in STATUS:
-            d[s.lower()] = 0
-        for k, n in conn.execute("SELECT status, COUNT(*) FROM auto_task WHERE run_id=? AND kind='ACTION' GROUP BY status",
-                                 (r["id"],)):
-            d[k.lower()] = n
-        d["value_done"] = conn.execute("SELECT COALESCE(SUM(value),0) FROM auto_task WHERE run_id=? AND status='DONE' "
-                                       "AND kind='ACTION'", (r["id"],)).fetchone()[0]
-        out.append(d)
-    decisions = [_task(t) for t in conn.execute(
-        "SELECT * FROM auto_task WHERE agent=? AND kind='ACTION' AND decided_by IS NOT NULL ORDER BY decided_ts DESC, "
-        "id DESC LIMIT 200", (AGENT,))]
-    return {"runs": out, "decisions": decisions, "status": STATUS}

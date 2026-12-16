@@ -9,7 +9,7 @@ from mm.db import atomic, rows
 from mm.util import MMError, now_ts
 from mm import util as mmclock
 
-from .config import API_AREAS, MENU_AREAS, OBJECTS
+from .config import API_AREAS, MENU_AREAS, OBJECTS, SUBMENU_AREAS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MENU_JS = os.path.join(ROOT, "web", "static", "menu.js")
@@ -37,9 +37,11 @@ def catalog():
                     area = MENU_AREAS[m.group(1)]
                 if not area:
                     continue
+                sub = re.match(r'^    \["([^"]+)", \[', line)     # a sub-folder may have its own area
+                line_area = SUBMENU_AREAS.get(sub.group(1), area) if sub else area
                 for t in re.findall(r'"([A-Z0-9_/.\-]{2,})"', line):
                     if t not in MENU_AREAS and not t.startswith("!"):
-                        out.setdefault(t, set()).add(area)
+                        out.setdefault(t, set()).add(line_area)
     except OSError:
         pass
     for t in ("SU01", "PFCG", "SUIM", "SM04", "SM20"):
