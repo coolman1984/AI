@@ -190,6 +190,24 @@ The same idea for the sales department: one button prepares the sales day, a per
 - Authorization: the materials area (role WAREHOUSE / QUALITY with MM); API under `/api/wm/auto/`.
 - A task approved in the wrong agent's screen is refused (message ZA 004).
 
+## Automation - agents of the other modules (menu "Automation", one sub-folder per agent)
+
+Every module has its own agent with the same rule: one button prepares the day, a person approves the
+actions, everything else is information with a link to the right screen. Each agent has a history
+screen (`..._LOG`) and the authorization area of its module.
+
+| Agent | Screen | Prepares on approval | Information only |
+|---|---|---|---|
+| Production | ZAUTO_PP | convert planned orders starting within 3 days (CO40); technically complete fully delivered orders | orders waiting for release (the agent never releases), orders past their finish date |
+| Quality | ZAUTO_QM | quality notification for rejected goods (vendor complaint or internal) | lots waiting for results or a usage decision (the inspector decides), overdue notifications, vendors with grade C |
+| Maintenance | ZAUTO_PM | orders for preventive plans due within 7 days; an order for every request without one | overdue maintenance orders |
+| Finance | ZAUTO_FI | recurring entries of the month (F.14) | open month-end steps of the last month, parked documents (four eyes), cheques due, vendor invoices due within 7 days (never paid) |
+| Controlling | ZAUTO_CO | overhead on orders (KGI2), then order settlement (CO88) when a test run finds postings | other month-end steps, budgets used 90 % or more |
+| HR | ZAUTO_HR | approve leave requests (rejecting in the agent leaves the request open - reject it in ZLEAVE) | probation / contract end / retirement / service anniversaries in the next 30 days, payroll month-end |
+| Taxes | ZAUTO_TAX | - | invoices not sent to the tax authority, rejected e-invoices, tax returns overdue (last 4 months) or due soon |
+| Customs | ZAUTO_CU | - | open declarations (goods 3+ days at the port flagged), temporary admission expired or ending |
+| Master data | ZAUTO_MD | - | materials / customers / vendors with errors or warnings (same checks as the cockpit), possible duplicates |
+
 ## Daily Review - ZDAY (first icon on the home page)
 
 What happened on the day in every module - sales, production, inventory, purchasing, quality,

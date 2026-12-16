@@ -146,3 +146,26 @@ def history(conn, agent, limit=30):
         "SELECT * FROM auto_task WHERE agent=? AND kind='ACTION' AND decided_by IS NOT NULL ORDER BY decided_ts DESC, "
         "id DESC LIMIT 200", (agent.AGENT,))]
     return {"runs": out, "decisions": decisions, "status": STATUS}
+
+
+def prev_period(d):
+    """(year, month) of the month before the business date d (ISO text)"""
+    y, m = int(d[:4]), int(d[5:7])
+    return (y - 1, 12) if m == 1 else (y, m - 1)
+
+
+def closing_steps(run, step, status, why):
+    """Month-end checklists (FI / CO / HR closing status): every open step becomes information"""
+    per = "%02d/%04d" % (status["perio"], status["gjahr"])
+    for s in status["steps"]:
+        if s["status"] == "open":
+            run.add(step, "INFO", s["step"], per, "", 0, why, [("Period", per), ("Status", s["info"])], None,
+                    s["tcode"], "")
+
+
+def wrappers(module):
+    """run / today / decide / history of an agent module (the module passes itself)"""
+    return (lambda conn, user, werks="1000": run(conn, module, user, werks),
+            lambda conn: today(conn, module),
+            lambda conn, ids, user, approve=True, reason="": decide(conn, module, ids, user, approve, reason),
+            lambda conn, limit=30: history(conn, module, limit))

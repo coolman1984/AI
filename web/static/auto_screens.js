@@ -29,7 +29,55 @@ const AGENTS = [
       + "the cycle counts and the stock health and prepares today's work. You approve or reject every task - "
       + "the agent never posts count differences or moves blocked stock by itself.",
     empty: "Nothing to do today - receipts, production supply, counts and stock are in order.",
-    confirm: "Run the selected tasks now? Component issues to production and count documents are created in your name." }];
+    confirm: "Run the selected tasks now? Component issues to production and count documents are created in your name." },
+  { tcode: "ZAUTO_PP", log: "ZAUTO_PP_LOG", base: "/api/pp/auto", name: "Agent production",
+    intro: "Press 'Run the agent': it checks the planned orders that must start, the production orders waiting for "
+      + "release or past their finish date and the fully delivered orders. You approve or reject every task - "
+      + "the agent never releases an order or confirms work by itself.",
+    empty: "Nothing to do today - planned and production orders are in order.",
+    confirm: "Run the selected tasks now? Production orders are created or closed in your name." },
+  { tcode: "ZAUTO_QM", log: "ZAUTO_QM_LOG", base: "/api/qm/auto", name: "Agent quality",
+    intro: "Press 'Run the agent': it checks the inspection lots, the rejected goods, the open quality notifications "
+      + "and the vendor quality. You approve or reject every task - the usage decision always stays with the inspector.",
+    empty: "Nothing to do today - inspections and complaints are in order.",
+    confirm: "Run the selected tasks now? Quality notifications are created in your name." },
+  { tcode: "ZAUTO_PM", log: "ZAUTO_PM_LOG", base: "/api/pm/auto", name: "Agent maintenance",
+    intro: "Press 'Run the agent': it checks the preventive plans that fall due, the requests and breakdowns without "
+      + "an order and the overdue maintenance orders. You approve or reject every task - the technicians still "
+      + "confirm and complete the work.",
+    empty: "Nothing to do today - plans, requests and orders are in order.",
+    confirm: "Run the selected tasks now? Maintenance orders are created in your name." },
+  { tcode: "ZAUTO_FI", log: "ZAUTO_FI_LOG", base: "/api/fi/auto", name: "Agent finance",
+    intro: "Press 'Run the agent': it checks the month-end closing of the last month, the recurring entries, the parked "
+      + "documents, the cheques and the vendor invoices due this week. You approve or reject every task - the agent "
+      + "never posts parked documents and never pays.",
+    empty: "Nothing to do today - closing, cheques and payments are in order.",
+    confirm: "Run the selected tasks now? The recurring entries are posted in your name." },
+  { tcode: "ZAUTO_CO", log: "ZAUTO_CO_LOG", base: "/api/co/auto", name: "Agent controlling",
+    intro: "Press 'Run the agent': it checks the cost accounting month-end of the last month and the budgets that are "
+      + "nearly used up. You approve or reject every task - allocations, variances and the period lock stay with the controller.",
+    empty: "Nothing to do today - month-end and budgets are in order.",
+    confirm: "Run the selected tasks now? The overhead and the order settlement are posted in your name." },
+  { tcode: "ZAUTO_HR", log: "ZAUTO_HR_LOG", base: "/api/hr/auto", name: "Agent HR",
+    intro: "Press 'Run the agent': it checks the leave requests, the people events of the next 30 days and the payroll "
+      + "month-end. You approve or reject every task - salaries, contracts and terminations stay with HR.",
+    empty: "Nothing to do today - leave, contracts and payroll are in order.",
+    confirm: "Run the selected tasks now? The leave requests are approved in your name." },
+  { tcode: "ZAUTO_TAX", log: "ZAUTO_TAX_LOG", base: "/api/tax/auto", name: "Agent taxes",
+    intro: "Press 'Run the agent': it checks the invoices not yet sent to the tax authority or rejected by it and the "
+      + "tax returns that are overdue or due soon. Information only - sending and filing stay with the accountant.",
+    empty: "Nothing to do today - e-invoices and tax returns are in order.",
+    confirm: "Run the selected tasks now?" },
+  { tcode: "ZAUTO_CU", log: "ZAUTO_CU_LOG", base: "/api/customs/auto", name: "Agent customs",
+    intro: "Press 'Run the agent': it checks the open import and export declarations and the temporary admission "
+      + "balances that expire. Information only - the broker steps and the duties stay with the customs clerk.",
+    empty: "Nothing to do today - declarations and temporary admission are in order.",
+    confirm: "Run the selected tasks now?" },
+  { tcode: "ZAUTO_MD", log: "ZAUTO_MD_LOG", base: "/api/md/auto", name: "Agent master data",
+    intro: "Press 'Run the agent': it checks materials, customers and vendors for missing or risky data and possible "
+      + "duplicates. Information only - the data owner corrects the record.",
+    empty: "Nothing to do today - the master data is in order.",
+    confirm: "Run the selected tasks now?" }];
 
 for (const A of AGENTS) {
 // ------------------------------------------------------------------ today's tasks

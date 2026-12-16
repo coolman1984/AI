@@ -297,5 +297,113 @@ class Warehouse(unittest.TestCase):
         self.assertGreater(c.execute("SELECT COUNT(*) FROM mat_doc_item WHERE bwart='261'").fetchone()[0], before)
 
 
+def standard():
+    from mm import seed
+    c = connect(":memory:")
+    seed.seed(c)
+    return c
+
+
+class Modules(unittest.TestCase):
+    """Agents of the other modules (ZAUTO_PP, _QM, _PM, _FI, _CO, _HR, _TAX, _CU, _MD)."""
+    def setUp(self):
+        util.set_clock(fixture.FIXED)
+
+    def tearDown(self):
+        util.set_clock(fixture.FIXED)
+
+    def test_production_closes_fully_delivered_orders_on_approval(self):
+        from auto import production as A
+        c = standard()
+        d = A.run(c, "PLANNER")
+        teco = tasks(d, "TECO", "ACTION")
+        self.assertTrue(teco)
+        self.assertEqual(c.execute("SELECT stat FROM orders WHERE aufnr=?", (teco[0]["obj"],)).fetchone()[0] != "TECO",
+                         True)                                         # nothing changed before approval
+        A.decide(c, [t["id"] for t in teco], "PLANNER")
+        self.assertEqual(c.execute("SELECT stat FROM orders WHERE aufnr=?", (teco[0]["obj"],)).fetchone()[0], "TECO")
+        self.assertEqual(tasks(A.run(c, "PLANNER"), "TECO"), [])
+
+    def test_production_converts_planned_orders_that_must_start(self):
+        from auto import production as A
+        c = standard()
+        plnum = c.execute("SELECT plnum FROM pp_plaf WHERE conv='' AND beskz='E' AND sobsl<>'30' ORDER BY psttr "
+                          "LIMIT 1").fetchone()[0]
+        c.execute("UPDATE pp_plaf SET psttr=? WHERE plnum=?", (util.today().isoformat(), plnum))
+        d = A.run(c, "PLANNER")
+        t = [x for x in tasks(d, "PLN", "ACTION") if x["obj"] == plnum]
+        self.assertEqual(len(t), 1)
+        r = A.decide(c, [t[0]["id"]], "PLANNER")
+        self.assertEqual(r["results"][0]["status"], "DONE", r)
+        self.assertTrue(c.execute("SELECT conv FROM pp_plaf WHERE plnum=?", (plnum,)).fetchone()[0])
+
+    def test_quality_opens_a_notification_for_rejected_goods_only(self):
+        from auto import quality as A
+        c = standard()
+        d = A.run(c, "QM1")
+        self.assertTrue(tasks(d, "LOT") and all(t["kind"] == "INFO" for t in tasks(d, "LOT")))   # never decides
+        c.execute("UPDATE qm_lot SET status='UD', ud_code='R', qty_rej=qty, ud_date=? WHERE prueflos='10000003'",
+                  (util.today().isoformat(),))
+        n = tasks(A.run(c, "QM1"), "NCR", "ACTION")
+        self.assertEqual([t["obj"] for t in n], ["10000003"])
+        A.decide(c, [n[0]["id"]], "QM1")
+        self.assertEqual(c.execute("SELECT qmart FROM qm_notif WHERE prueflos='10000003'").fetchone()[0], "Q2")
+        self.assertEqual(tasks(A.run(c, "QM1"), "NCR"), [])
+
+    def test_maintenance_creates_the_order_for_a_request(self):
+        from auto import maintenance as A
+        c = standard()
+        d = A.run(c, "PM1")
+        req = tasks(d, "REQ", "ACTION")
+        self.assertEqual([t["obj"] for t in req], ["10000002"])
+        self.assertTrue(tasks(d, "ORD"))                                # overdue order = information
+        A.decide(c, [req[0]["id"]], "PM1")
+        self.assertTrue(c.execute("SELECT aufnr FROM pm_notif WHERE qmnum='10000002'").fetchone()[0])
+
+    def test_hr_approves_leave_and_never_touches_payroll(self):
+        from auto import hr as A
+        c = standard()
+        d = A.run(c, "HRADMIN")
+        lev = tasks(d, "LEV", "ACTION")
+        self.assertEqual(len(lev), c.execute("SELECT COUNT(*) FROM hr_absence WHERE status='R'").fetchone()[0])
+        self.assertTrue(all(t["kind"] == "INFO" for t in tasks(d, "CLS")))
+        A.decide(c, [lev[0]["id"]], "HRADMIN")
+        self.assertEqual(c.execute("SELECT status, decided_by FROM hr_absence WHERE pernr=? AND begda=?",
+                                   (lev[0]["obj"], dict(lev[0]["facts"])["From"])).fetchone()[:], ("A", "HRADMIN"))
+
+    def test_information_agents_finance_controlling_taxes_customs_master_data(self):
+        from auto import controlling, customs, finance, masterdata, taxes
+        c = standard()
+        fi = finance.run(c, "FI1")
+        self.assertTrue(tasks(fi, "PAY"))                               # vendor invoices due - never paid
+        self.assertEqual(tasks(fi, "PAY")[0]["tcode"], "F110")
+        tx = taxes.run(c, "FI1")
+        self.assertTrue(tasks(tx, "EINV"))
+        md = masterdata.run(c, "MD1")
+        self.assertIn("100006", [t["obj"] for t in tasks(md, "VEN")])    # bank details changed, not confirmed
+        for d in (fi, tx, md, controlling.run(c, "CO1"), customs.run(c, "CU1")):
+            self.assertTrue(all(t["kind"] == "INFO" for t in d["tasks"]), d["run"]["agent"])
+        cer = ceramic()
+        cu = customs.run(cer, "CU1")
+        self.assertEqual(sorted(t["obj"] for t in tasks(cu, "DEC")), ["E26004", "I26001"])
+
+    def test_every_agent_has_its_own_area(self):
+        from sec import auth
+        cat = auth.catalog()
+        for t, area in (("ZAUTO_PP", "PP"), ("ZAUTO_QM", "MM"), ("ZAUTO_PM", "PP"), ("ZAUTO_FI", "FI"),
+                        ("ZAUTO_CO", "CO"), ("ZAUTO_HR", "HR"), ("ZAUTO_TAX", "FI"), ("ZAUTO_CU", "CU"),
+                        ("ZAUTO_MD", "MD"), ("ZAUTO_HR_LOG", "HR")):
+            self.assertEqual(cat.get(t), {area}, t)
+        for path, area in (("/api/pp/auto/run", "PP"), ("/api/qm/auto/run", "MM"), ("/api/pm/auto/run", "PP"),
+                           ("/api/fi/auto/run", "FI"), ("/api/co/auto/run", "CO"), ("/api/hr/auto/decide", "HR"),
+                           ("/api/tax/auto/run", "FI"), ("/api/customs/auto/run", "CU"), ("/api/md/auto/run", "MD")):
+            self.assertEqual(auth.area_of_path(path), area, path)
+        from auto import hr, production
+        c = standard()
+        d = hr.run(c, "HRADMIN")
+        with self.assertRaises(MMError):                                # an HR task through the production agent
+            production.decide(c, [tasks(d, "LEV", "ACTION")[0]["id"]], "PLANNER")
+
+
 if __name__ == "__main__":
     unittest.main()

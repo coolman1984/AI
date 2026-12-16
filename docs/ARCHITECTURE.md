@@ -63,7 +63,7 @@ in `MM_HOSTS`). In both modes a backup thread (`sec.backups.scheduler`) writes o
 | `tax` | Egyptian taxes: law register, returns (VAT form 10, WHT form 41, salary form 4, CIT), e-invoice (ETA), tax audit, adviser review | `rules`, `returns`, `eta`, `audit`, `review` |
 | `hr` | HR and Egyptian payroll: employees, org, leave, payroll, posting to FI/CO; skills matrix; time clock and evaluation; training, appraisal, end of service; HR analytics | `engine`, `payroll`, `extras`, `reports`, `skills`, `time`, `talent`, `analytics` |
 | `extaudit` | External audit for audit firms (Egyptian Accounting Standards): engagement, materiality, PBC list, queries, adjustments, analytics, Excel pack | `engagement`, `analytics`, `pack`, `standards` |
-| `auto` | Automation: agents that prepare a department's daily work for one-click approval. `core` = the shared engine (`auto_run`, `auto_task` with the payload that approval executes; run / today / decide / history; a task is only decided by its own agent, ZA 004). Each agent module defines AGENT, STEPS, `Run.scan()` and `execute()`: `procurement` (ZAUTO_PUR, calls `pur.pr`, `pur.sourcing`, `pur.followup`), `sales` (ZAUTO_SD, calls `sd.delivery`, `sd.billing`, dunning), `warehouse` (ZAUTO_MM, calls `pp.order.post_picking`, `mm.inventory.create`) - never release, credit release, posting of differences or payment | `schema`, `core`, `procurement`, `sales`, `warehouse` |
+| `auto` | Automation: agents that prepare a department's daily work for one-click approval. `core` = the shared engine (`auto_run`, `auto_task` with the payload that approval executes; run / today / decide / history; a task is only decided by its own agent, ZA 004). Each agent module defines AGENT, STEPS, `Run.scan()` and `execute()`: `procurement` (ZAUTO_PUR, calls `pur.pr`, `pur.sourcing`, `pur.followup`), `sales` (ZAUTO_SD, calls `sd.delivery`, `sd.billing`, dunning), `warehouse` (ZAUTO_MM, calls `pp.order.post_picking`, `mm.inventory.create`), `production` (ZAUTO_PP), `quality` (ZAUTO_QM), `maintenance` (ZAUTO_PM), `finance` (ZAUTO_FI), `controlling` (ZAUTO_CO), `hr` (ZAUTO_HR), `taxes` (ZAUTO_TAX), `customs` (ZAUTO_CU), `masterdata` (ZAUTO_MD); `core.closing_steps` turns the month-end checklists of FI / CO / HR into information - never release, credit release, posting of differences, payment, usage decision or tax filing | `schema`, `core`, `procurement`, `sales`, `warehouse`, `production`, `quality`, `maintenance`, `finance`, `controlling`, `hr`, `taxes`, `customs`, `masterdata` |
 | `ai` | "Ask NERP" assistant (read-only tools, Claude API with basic-mode fallback), the daily review and the What-If simulator | `tools`, `agent`, `review`, `whatif` |
 | `notify` | Daily briefing and alerts to Telegram, e-mail, WhatsApp (approved templates) | `engine`, `channels` |
 | `bi` | BI reports and dashboards | `engine`, `catalog`, `dashboards` |
@@ -99,9 +99,11 @@ in `MM_HOSTS`). In both modes a backup thread (`sec.backups.scheduler`) writes o
 * The server checks the API area of every request: GET = display (03), POST = change (02).
 * Menu folders map to areas in `sec/config.MENU_AREAS` (the catalog reads the top-level folders of
   `menu.js`); a sub-folder listed in `SUBMENU_AREAS` gives its own tcodes its own area - used by
-  "Automation", whose agents belong to different modules (Agent procurement = PUR, Agent sales = SD,
-  Agent warehouse = MM). The API of each agent sits under its module's path (`/api/pur/auto/`,
-  `/api/sd/auto/`, `/api/wm/auto/`).
+  "Automation", whose agents belong to different modules (procurement = PUR, sales = SD, warehouse and
+  quality = MM, production and maintenance = PP, finance and taxes = FI, controlling = CO, HR = HR,
+  customs = CU, master data = MD). The API of each agent sits under its module's path (`/api/pur/auto/`,
+  `/api/sd/auto/`, `/api/wm/auto/`, `/api/pp/auto/`, `/api/qm/auto/`, `/api/pm/auto/`, `/api/fi/auto/`,
+  `/api/co/auto/`, `/api/hr/auto/`, `/api/tax/auto/`, `/api/customs/auto/`, `/api/md/auto/`).
 * Logon can be switched off (developer / single-user mode) - then everything is allowed.
 * Read-only features that show several modules (AI tools, daily review, notifications) filter by the
   areas the user may display.
