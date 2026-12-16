@@ -53,27 +53,3 @@ Every merged pull request, newest first (from the git history). Details: the pul
 | [#27](https://github.com/coolman1984/AI/pull/27) | 2026-11-12 | MM Core Mobile: the ERP dashboard on the phone, live and read-only |
 | [#26](https://github.com/coolman1984/AI/pull/26) | 2026-11-12 | Financial statement by business area / profit center (ZFS_BAPC) |
 | [#25](https://github.com/coolman1984/AI/pull/25) | 2026-11-11 | EGP and USD: sales in USD, salaries in USD, reports in a display currency |
-| [#24](https://github.com/coolman1984/AI/pull/24) | 2026-11-11 | HR module: personnel administration, organization, time and Egyptian payroll |
-| [#23](https://github.com/coolman1984/AI/pull/23) | 2026-11-11 | MM Core Dashboard: separate icon with an ERP dashboard in its own window |
-| [#22](https://github.com/coolman1984/AI/pull/22) | 2026-11-10 | Quality gate: CI on every push, browser sweep, desktop smoke test, local check |
-| [#21](https://github.com/coolman1984/AI/pull/21) | 2026-11-10 | Desktop client: MM Core Logon and Easy Access (like SAP Logon / SAP GUI) |
-| [#20](https://github.com/coolman1984/AI/pull/20) | 2026-11-10 | BI dashboards: PL Status, Sales, Inventory and Cost Center Status |
-| [#19](https://github.com/coolman1984/AI/pull/19) | 2026-11-10 | BI (Business Intelligence): report portal, analysis workspace, KPI cockpit |
-| [#18](https://github.com/coolman1984/AI/pull/18) | 2026-11-10 | Switch the user logon off for now (no password) |
-| [#17](https://github.com/coolman1984/AI/pull/17) | 2026-11-10 | Phase 6: go-live functions and documentation corrections |
-| [#16](https://github.com/coolman1984/AI/pull/16) | 2026-11-10 | Phase 5: users, roles, logon and authorisations (AMS) |
-| [#15](https://github.com/coolman1984/AI/pull/15) | 2026-11-10 | Fix review findings: phase 4 (process gaps) |
-| [#14](https://github.com/coolman1984/AI/pull/14) | 2026-11-10 | Fix review findings: phase 3 (robust API and platform) |
-| [#13](https://github.com/coolman1984/AI/pull/13) | 2026-11-10 | Fix review findings: phase 1 (time bombs) and phase 2 (books and controls) |
-| [#12](https://github.com/coolman1984/AI/pull/12) | 2026-11-10 | Detailed fix and build plan (documentation only) |
-| [#11](https://github.com/coolman1984/AI/pull/11) | 2026-11-09 | Engineering review and work order (documentation only) |
-| [#10](https://github.com/coolman1984/AI/pull/10) | 2026-11-09 | Arabic process guide (PowerPoint) for every process of every module |
-| [#9](https://github.com/coolman1984/AI/pull/9) | 2026-11-08 | End-to-end process tests, PowerPoint process manuals and e-Learning portal |
-| [#8](https://github.com/coolman1984/AI/pull/8) | 2026-11-08 | Portal layout like N-ERP: navy shell, banner home page, menu order |
-| [#7](https://github.com/coolman1984/AI/pull/7) | 2026-11-08 | Sales & Distribution (SD) module: pricing, orders, credit, shipping, billing, returns, service, e-invoice |
-| [#6](https://github.com/coolman1984/AI/pull/6) | 2026-11-08 | Production (PP) module: SOP, MRP, production orders, subcontracting, refurbishment, WIP |
-| [#5](https://github.com/coolman1984/AI/pull/5) | 2026-11-07 | Master Data module: material, customer, vendor with full SAP logic |
-| [#4](https://github.com/coolman1984/AI/pull/4) | 2026-11-07 | Procurement (Procure-to-Pay) module integrated with MM, FI and CO |
-| [#3](https://github.com/coolman1984/AI/pull/3) | 2026-11-07 | FI module: GL, AP, AR, assets, bank, tax, closing + SAP-style menu tree |
-| [#2](https://github.com/coolman1984/AI/pull/2) | 2026-11-07 | CO module: cost centers, product costing, period-end closing and CO-PA |
-| [#1](https://github.com/coolman1984/AI/pull/1) | 2026-11-07 | MM Core v1: SAP-style inventory management (pure Python) |

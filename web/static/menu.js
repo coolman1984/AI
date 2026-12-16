@@ -15,6 +15,9 @@ const MENU = [
     ["Overview & Governance", ["ZMD_COCKPIT", "ZMD_PROCESS"]],
     ["Customizing", ["OMS2", "OMS3", "OMS4", "OMSF", "OMSK", "CUNI", "OBD2", "OBD3", "XDN1", "XKN1", "J1ID"]],
   ]],
+  ["Automation", [
+    ["Agent procurement", ["ZAUTO_PUR", "ZAUTO_LOG"]],
+  ]],
   ["Sales", [
     ["1-1 Common - Basic Config", ["ZSD_CONF", "VOV8", "V/06", "V/08", "VKOA"]],
     ["1-2 Common - Customer Master", ["XD01", "XD02", "XD03", "VD51", "FD32", "ZXD03_LF"]],

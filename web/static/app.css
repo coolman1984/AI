@@ -657,3 +657,8 @@ table.fsorg-grid td.neg { color: #bb0000; }
 [dir="rtl"] #back-btn { transform: scaleX(-1); }
 [dir="rtl"] .kpi .v, [dir="rtl"] .tile-kpi, [dir="rtl"] .bi-kpi .v { direction: ltr; text-align: right; unicode-bidi: isolate; }
 [dir="rtl"] svg text { unicode-bidi: plaintext; }
+/* Automation agents (ZAUTO_PUR) */
+.auto-facts { font-size: 12px; line-height: 1.45; min-width: 220px; }
+.auto-facts .auto-l { color: var(--muted, #6a6d70); }
+tr.auto-info td { color: var(--muted); }
+.auto-why { font-size: 12px; color: var(--muted); margin-top: 2px; max-width: 320px; white-space: normal; }

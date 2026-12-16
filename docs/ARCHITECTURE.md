@@ -63,6 +63,7 @@ in `MM_HOSTS`). In both modes a backup thread (`sec.backups.scheduler`) writes o
 | `tax` | Egyptian taxes: law register, returns (VAT form 10, WHT form 41, salary form 4, CIT), e-invoice (ETA), tax audit, adviser review | `rules`, `returns`, `eta`, `audit`, `review` |
 | `hr` | HR and Egyptian payroll: employees, org, leave, payroll, posting to FI/CO; skills matrix; time clock and evaluation; training, appraisal, end of service; HR analytics | `engine`, `payroll`, `extras`, `reports`, `skills`, `time`, `talent`, `analytics` |
 | `extaudit` | External audit for audit firms (Egyptian Accounting Standards): engagement, materiality, PBC list, queries, adjustments, analytics, Excel pack | `engagement`, `analytics`, `pack`, `standards` |
+| `auto` | Automation: agents that prepare a department's daily work for one-click approval. `procurement` = Agent procurement (ZAUTO_PUR / ZAUTO_LOG): reads the system, stores proposed tasks (`auto_run`, `auto_task` with the payload that approval executes), approval calls the existing purchasing engines (`pur.pr`, `pur.sourcing`, `pur.followup`) - never release, posting or payment | `schema`, `procurement` |
 | `ai` | "Ask NERP" assistant (read-only tools, Claude API with basic-mode fallback), the daily review and the What-If simulator | `tools`, `agent`, `review`, `whatif` |
 | `notify` | Daily briefing and alerts to Telegram, e-mail, WhatsApp (approved templates) | `engine`, `channels` |
 | `bi` | BI reports and dashboards | `engine`, `catalog`, `dashboards` |
@@ -74,7 +75,7 @@ in `MM_HOSTS`). In both modes a backup thread (`sec.backups.scheduler`) writes o
 ## 4. How a feature is built (the pattern)
 
 1. **Schema** - `package/schema.py` with `install(conn)`; add the call to the install chain at the end of
-   `mm/db.py` (current order: … `tax` → `qm` → `ai` → `notify` → `extaudit` → `ai.whatif` → `mes` → `fi.currency` → `tile` → `customs`).
+   `mm/db.py` (current order: … `tax` → `qm` → `ai` → `notify` → `extaudit` → `ai.whatif` → `mes` → `fi.currency` → `tile` → `customs` → `auto`).
 2. **Engine** - functions `fn(conn, …, user)`; validate with parse helpers; raise
    `MMError(text, class, number)`; write inside `with transaction(conn):`. Pick a free message number
    range (see [ERROR_CODES](ERROR_CODES.md)).
@@ -96,6 +97,9 @@ in `MM_HOSTS`). In both modes a backup thread (`sec.backups.scheduler`) writes o
   `D = [("*", "*", "03")]` = display everything except HR (HR needs an explicit grant).
 * Areas (`S_AREA`): SD, MM, PUR, PP, FI, CO, MD, HR, CA, BC, AU, CU …; `area_allowed(profile, area, "02"|"03")`.
 * The server checks the API area of every request: GET = display (03), POST = change (02).
+* Menu folders map to areas in `sec/config.MENU_AREAS` (the catalog reads the top-level folders of
+  `menu.js`); "Automation" maps to PUR while it only holds the procurement agent - when agents of other
+  modules are added, the catalog must map per sub-folder (or give each agent its own folder area).
 * Logon can be switched off (developer / single-user mode) - then everything is allowed.
 * Read-only features that show several modules (AI tools, daily review, notifications) filter by the
   areas the user may display.
